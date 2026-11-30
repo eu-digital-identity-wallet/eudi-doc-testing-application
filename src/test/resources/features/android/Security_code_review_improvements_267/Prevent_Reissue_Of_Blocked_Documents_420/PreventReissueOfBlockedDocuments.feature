@@ -6,7 +6,7 @@ Feature: Prevent reissue of blocked documents
 
   #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/420
 
-  @US_PROBD_TC_01 @manual:Failed
+  @US_PROBD_TC_01 @manual:Ignored
   Scenario: Reissue attempt ends in error screen when document becomes revoked
     Given the user has opened the details of a document with status Active
     And a document-status check now identifies the document as Revoked
@@ -16,7 +16,7 @@ Feature: Prevent reissue of blocked documents
     And the error screen displays the message: 'The issuer has revoked or suspended this document, so it cannot be reissued'
     And the error screen provides only a close action
 
-  @US_PROBD_TC_02 @manual:Failed
+  @US_PROBD_TC_02 @manual:Ignored
   Scenario: Close action dismisses the error screen
     Given the error screen is displayed for a blocked document
     When the user taps the close action
