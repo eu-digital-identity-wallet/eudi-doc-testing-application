@@ -6,7 +6,7 @@ Feature: Warn users when a relying party cannot be verified
 
   #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/431
 
-  @US_WUWARPCBV_TC_01 @manual:Blocked
+  @US_WUWARPCBV_TC_01 @manual:Passed
   Scenario: Display unverified requester warning
     Given the wallet is unlocked
     And the user has initiated a proximity presentation
@@ -17,7 +17,7 @@ Feature: Warn users when a relying party cannot be verified
     And the risk acknowledgement switch is off by default
     And the Share button is disabled
 
-  @US_WUWARPCBV_TC_02 @manual:Blocked
+  @US_WUWARPCBV_TC_02 @manual:Passed
   Scenario: Enable sharing after acknowledgement
     Given an unverified proximity presentation request is displayed
     And the risk acknowledgement switch is off
@@ -26,7 +26,7 @@ Feature: Warn users when a relying party cannot be verified
     And the unverified requester warning remains displayed
     And no document data is automatically shared
 
-  @US_WUWARPCBV_TC_03 @manual:Blocked
+  @US_WUWARPCBV_TC_03 @manual:Passed
   Scenario: Share data after acknowledgement
     Given a valid unverified proximity presentation request is displayed
     And the risk acknowledgement switch is off
@@ -36,7 +36,7 @@ Feature: Warn users when a relying party cannot be verified
     Then the presentation completes successfully
     And only the approved document data is shared with the relying party
 
-  @US_WUWARPCBV_TC_04 @manual:Blocked
+  @US_WUWARPCBV_TC_04 @manual:Passed
   Scenario: Prevent sharing without acknowledgement
     Given a valid unverified proximity presentation request is displayed
     And the risk acknowledgement switch is off
@@ -46,7 +46,7 @@ Feature: Warn users when a relying party cannot be verified
     And the presentation does not proceed to sharing
     And no document data is shared with the relying party
 
-  @US_WUWARPCBV_TC_05 @manual:Blocked
+  @US_WUWARPCBV_TC_05 @manual:Passed
   Scenario: Cancel without acknowledgement
     Given an unverified proximity presentation request is displayed
     And the risk acknowledgement switch is off
