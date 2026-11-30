@@ -17,6 +17,26 @@ Feature: Prevent reissue of blocked documents
     And the error screen provides only a close action
 
   @US_PROBD_TC_02
+  Scenario: Reissue attempt ends in error screen when document becomes suspended
+    Given the user has opened the details of a document with status Active
+    And a document-status check now identifies the document as Suspended
+    When the user initiates the reissue action
+    Then the reissue attempt is aborted
+    And an error screen is displayed
+    And the error screen displays the message: 'The issuer has revoked or suspended this document, so it cannot be reissued'
+    And the error screen provides only a close action
+
+  @US_PROBD_TC_03
+  Scenario: Reissue attempt ends in error screen when document becomes unrecognised
+    Given the user has opened the details of a document with status Active
+    And a document-status check now identifies the document as Unrecognised
+    When the user initiates the reissue action
+    Then the reissue attempt is aborted
+    And an error screen is displayed
+    And the error screen displays the message: 'The issuer has revoked or suspended this document, so it cannot be reissued'
+    And the error screen provides only a close action
+
+  @US_PROBD_TC_04
   Scenario: Close action dismisses the error screen
     Given the error screen is displayed for a blocked document
     When the user taps the close action
@@ -24,13 +44,13 @@ Feature: Prevent reissue of blocked documents
     And the user is returned to the previous screen
     And no reissue request has been sent
 
-  @US_PROBD_TC_03
+  @US_PROBD_TC_05
   Scenario: Reissue action is hidden on the issuer card for a revoked document
     Given a document with status Revoked exists in the wallet
     When the user views the issuer card for the revoked document
     Then the reissue action is hidden
 
-  @US_PROBD_TC_04
+  @US_PROBD_TC_06
   Scenario: Reissue action is disabled in the documents options menu for a revoked document
     Given a document with status Revoked exists in the wallet
     When the user opens the documents options menu for the revoked document

@@ -13704,4 +13704,14 @@ public class ManuallyStepDefs {
     public void theHomeScreenIsOpenedInTheBackground() {
         //manual
     }
+
+    @And("a document-status check now identifies the document as Suspended")
+    public void aDocumentStatusCheckNowIdentifiesTheDocumentAsSuspended() {
+        //manual
+    }
+
+    @And("a document-status check now identifies the document as Unrecognised")
+    public void aDocumentStatusCheckNowIdentifiesTheDocumentAsUnrecognised() {
+        //manual
+    }
 }
