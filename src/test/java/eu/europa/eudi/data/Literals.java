@@ -4,7 +4,7 @@ public interface Literals {
 
     enum Wallet{
 
-        WELCOME_HEADER("Welcome to your Wallet"),
+        WELCOME_HEADER("Welcome to your wallet"),
         WELCOME_SUBTITLE("Secure your wallet with a PIN code and connect to your National System."),
         TYPE_A_PIN_LABEL("Type a PIN"),
         CONFIRM_PIN_LABEL("Confirm PIN"),
