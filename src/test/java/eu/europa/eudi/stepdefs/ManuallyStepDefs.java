@@ -13659,4 +13659,49 @@ public class ManuallyStepDefs {
     public void noVerifiedBadgeIsDisplayed() {
         //manual
     }
+
+    @Given("a document with status Suspended exists in the wallet")
+    public void aDocumentWithStatusSuspendedExistsInTheWallet() {
+        //manual
+    }
+
+    @Then("the suspended document is NOT included in the response")
+    public void theSuspendedDocumentIsNOTIncludedInTheResponse() {
+        //manual
+    }
+
+    @Then("the suspended document is NOT displayed in the document selection list")
+    public void theSuspendedDocumentIsNOTDisplayedInTheDocumentSelectionList() {
+        //manual
+    }
+
+    @Given("a document with status Active exists in the wallet")
+    public void aDocumentWithStatusActiveExistsInTheWallet() {
+        //manual
+    }
+
+    @And("the status check returns status Suspended for the document")
+    public void theStatusCheckReturnsStatusSuspendedForTheDocument() {
+        //manual
+    }
+
+    @Given("a document with status Unrecognised exists in the wallet")
+    public void aDocumentWithStatusUnrecognisedExistsInTheWallet() {
+        //manual
+    }
+
+    @Then("the unrecognised document is NOT included in the response")
+    public void theUnrecognisedDocumentIsNOTIncludedInTheResponse() {
+        //manual
+    }
+
+    @Then("the unrecognised document is NOT displayed in the document selection list")
+    public void theUnrecognisedDocumentIsNOTDisplayedInTheDocumentSelectionList() {
+        //manual
+    }
+
+    @And("the status check returns status Unrecognised for the document")
+    public void theStatusCheckReturnsStatusUnrecognisedForTheDocument() {
+        //manual
+    }
 }
