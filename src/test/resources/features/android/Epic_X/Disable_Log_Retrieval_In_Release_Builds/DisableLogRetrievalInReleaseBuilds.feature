@@ -6,7 +6,7 @@ Feature: Disable log retrieval in release builds
 
   #
 
-  @US_DLRIRB_TC_01
+  @US_DLRIRB_TC_01 @manual:Passed
   Scenario: Hide Retrieve logs in release builds
     Given the user has installed a release build of the wallet
     And the wallet is unlocked

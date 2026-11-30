@@ -6,7 +6,7 @@ Feature: Protecting the portrait as biometric data
 
   #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/428
 
-  @US_PTPABD_TC_01
+  @US_PTPABD_TC_01 @manual:Passed
   Scenario: Verify the corresponding biometric data notice for a request containing the portrait claim
     Given the user has access to the wallet
     And the wallet contains a document with the configured portrait claim
@@ -14,7 +14,7 @@ Feature: Protecting the portrait as biometric data
     And the request screen is displayed
     Then the following notice is displayed on the request screen 'This request includes your portrait, which can be used as biometric data to identify you by your face'
 
-  @US_PTPABD_TC_02
+  @US_PTPABD_TC_02 @manual:Passed
   Scenario: Verify that the biometric data notice is not displayed for requests without a portrait
     Given the user has access to the wallet
     And the wallet contains a document with the configured portrait claim
@@ -22,7 +22,7 @@ Feature: Protecting the portrait as biometric data
     And the request screen is displayed
     Then the portrait-specific biometric data notice is not displayed
 
-  @US_PTPABD_TC_03
+  @US_PTPABD_TC_03 @manual:Passed
   Scenario: Verify portrait confirmation when the portrait is selected for sharing
     Given the wallet has received a presentation request
     And the request includes the configured portrait claim
@@ -33,7 +33,7 @@ Feature: Protecting the portrait as biometric data
     And the presentation awaits the user's confirmation
     And no requested document data is shared before the user confirms
 
-  @US_PTPABD_TC_04
+  @US_PTPABD_TC_04 @manual:Passed
   Scenario: Verify the content and actions of the portrait confirmation
     Given the wallet has received a presentation request
     And the portrait is included in the data selected for sharing
@@ -46,7 +46,7 @@ Feature: Protecting the portrait as biometric data
     And the confirmation provides a Cancel action
     And both actions are enabled
 
-  @US_PTPABD_TC_05
+  @US_PTPABD_TC_05 @manual:Passed
   Scenario: Verify successful portrait sharing after explicit user confirmation
     Given the wallet has received a valid presentation request
     And the portrait is included in the data selected for sharing
@@ -58,7 +58,7 @@ Feature: Protecting the portrait as biometric data
     Then the selected document data is shared with the relying party
     And the shared document data includes the selected portrait claim
 
-  @US_PTPABD_TC_06
+  @US_PTPABD_TC_06 @manual:Passed
   Scenario: Verify navigation after cancelling portrait confirmation
     Given the wallet has received a presentation request
     And the portrait is included in the data selected for sharing
@@ -70,7 +70,7 @@ Feature: Protecting the portrait as biometric data
     And the user is not redirected to the PIN step
     And none of the selected document claims are transmitted to the relying party
 
-  @US_PTPABD_TC_07
+  @US_PTPABD_TC_07 @manual:
   Scenario: Verify that portrait confirmation is not displayed after deselecting the portrait
     Given the wallet has received a presentation request
     And the request includes the configured portrait claim
@@ -81,7 +81,7 @@ Feature: Protecting the portrait as biometric data
     Then the portrait-specific confirmation is not displayed
     And the presentation continues according to the standard sharing flow
 
-  @US_PTPABD_TC_08
+  @US_PTPABD_TC_08 @manual:Passed
   Scenario: Verify standard sharing behaviour for a request without the portrait claim
     Given the wallet has received a valid presentation request
     And the request does not include the portrait claim
@@ -94,7 +94,7 @@ Feature: Protecting the portrait as biometric data
     Then the selected document claims are shared
     And the shared document data does not include the portrait claim
 
-  @US_PTPABD_TC_09
+  @US_PTPABD_TC_09 @manual:Passed
   Scenario: Verify that cancelling portrait confirmation does not bypass subsequent confirmation
     Given the wallet has received a presentation request
     And the portrait is selected for sharing

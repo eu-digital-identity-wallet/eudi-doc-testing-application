@@ -13494,11 +13494,6 @@ public class ManuallyStepDefs {
         //manual
     }
 
-    @Given("the Android wallet supports Digital Credentials API requests")
-    public void theAndroidWalletSupportsDigitalCredentialsAPIRequests() {
-        //manual
-    }
-
     @When("the wallet receives a DC API request from an unverified relying party")
     public void theWalletReceivesADCAPIRequestFromAnUnverifiedRelyingParty() {
         //manual
@@ -13702,6 +13697,11 @@ public class ManuallyStepDefs {
 
     @And("the status check returns status Unrecognised for the document")
     public void theStatusCheckReturnsStatusUnrecognisedForTheDocument() {
+        //manual
+    }
+
+    @Then("the Home screen is opened in the background")
+    public void theHomeScreenIsOpenedInTheBackground() {
         //manual
     }
 }

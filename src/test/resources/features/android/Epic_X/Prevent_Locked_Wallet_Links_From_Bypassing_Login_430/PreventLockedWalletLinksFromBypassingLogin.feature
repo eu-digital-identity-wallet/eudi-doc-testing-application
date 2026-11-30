@@ -6,7 +6,7 @@ Feature: Prevent locked wallet links from bypassing login
 
   #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/430
 
-  @US_PLWLFBL_TC_01
+  @US_PLWLFBL_TC_01 @manual:Passed
   Scenario: Display login before request flow
     Given the wallet is locked
     When the wallet receives a request
@@ -14,17 +14,17 @@ Feature: Prevent locked wallet links from bypassing login
     And the request flow is not started
     And no request-specific information is displayed on the login screen
 
-  @US_PLWLFBL_TC_02
+  @US_PLWLFBL_TC_02 @manual:Passed
   Scenario: Start request flow after login
     Given the wallet is locked
     And a valid request has been received
     And the login screen is displayed
     When the user successfully logs in
-    Then the Home screen is opened
+    Then the Home screen is opened in the background
     And the corresponding request flow is started
     And the started flow corresponds to the original request
 
-  @US_PLWLFBL_TC_03
+  @US_PLWLFBL_TC_03 @manual:Passed
   Scenario: Prevent request execution after failed login
     Given the wallet is locked
     And a valid request has been received
@@ -35,7 +35,7 @@ Feature: Prevent locked wallet links from bypassing login
     And the Home screen is not accessible
     And no internal wallet screen is opened through the request
 
-  @US_PLWLFBL_TC_04
+  @US_PLWLFBL_TC_04 @manual:Passed
   Scenario: Discard pending links after OS termination
     Given the wallet is locked
     And a valid request has been received
@@ -48,7 +48,7 @@ Feature: Prevent locked wallet links from bypassing login
     And the previously received request flow is not started
     And the previously received request is not automatically restored
 
-  @US_PLWLFBL_TC_05
+  @US_PLWLFBL_TC_05 @manual:Passed
   Scenario: Open internal HTTPS links in browser
     Given the wallet is unlocked
     And an HTTPS link is available inside the wallet

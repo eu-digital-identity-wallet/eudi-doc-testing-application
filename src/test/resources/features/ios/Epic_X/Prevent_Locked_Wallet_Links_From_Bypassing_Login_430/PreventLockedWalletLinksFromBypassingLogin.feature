@@ -20,7 +20,7 @@ Feature: Prevent locked wallet links from bypassing login
     And a valid request has been received
     And the login screen is displayed
     When the user successfully logs in
-    Then the Home screen is opened
+    Then the Home screen is opened in the background
     And the corresponding request flow is started
     And the started flow corresponds to the original request
 

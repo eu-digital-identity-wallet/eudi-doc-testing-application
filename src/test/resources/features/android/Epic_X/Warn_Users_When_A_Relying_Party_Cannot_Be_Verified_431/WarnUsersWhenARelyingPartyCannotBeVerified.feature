@@ -6,7 +6,7 @@ Feature: Warn users when a relying party cannot be verified
 
   #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/431
 
-  @US_WUWARPCBV_TC_01
+  @US_WUWARPCBV_TC_01 @manual:
   Scenario: Display unverified requester warning
     Given the wallet is unlocked
     And the user has initiated a proximity presentation
@@ -17,7 +17,7 @@ Feature: Warn users when a relying party cannot be verified
     And the risk acknowledgement switch is off by default
     And the Share button is disabled
 
-  @US_WUWARPCBV_TC_02
+  @US_WUWARPCBV_TC_02 @manual:
   Scenario: Enable sharing after acknowledgement
     Given an unverified proximity presentation request is displayed
     And the risk acknowledgement switch is off
@@ -26,7 +26,7 @@ Feature: Warn users when a relying party cannot be verified
     And the unverified requester warning remains displayed
     And no document data is automatically shared
 
-  @US_WUWARPCBV_TC_03
+  @US_WUWARPCBV_TC_03 @manual:
   Scenario: Share data after acknowledgement
     Given a valid unverified proximity presentation request is displayed
     And the risk acknowledgement switch is off
@@ -36,7 +36,7 @@ Feature: Warn users when a relying party cannot be verified
     Then the presentation completes successfully
     And only the approved document data is shared with the relying party
 
-  @US_WUWARPCBV_TC_04
+  @US_WUWARPCBV_TC_04 @manual:
   Scenario: Prevent sharing without acknowledgement
     Given a valid unverified proximity presentation request is displayed
     And the risk acknowledgement switch is off
@@ -46,7 +46,7 @@ Feature: Warn users when a relying party cannot be verified
     And the presentation does not proceed to sharing
     And no document data is shared with the relying party
 
-  @US_WUWARPCBV_TC_05
+  @US_WUWARPCBV_TC_05 @manual:
   Scenario: Cancel without acknowledgement
     Given an unverified proximity presentation request is displayed
     And the risk acknowledgement switch is off
@@ -56,22 +56,22 @@ Feature: Warn users when a relying party cannot be verified
     And no risk acknowledgement is required
     And no document data is shared
 
-  @US_WUWARPCBV_TC_06
+  @US_WUWARPCBV_TC_06 @manual:Passed
   Scenario: Display unverified requester warning
-    Given the Android wallet supports Digital Credentials API requests
+    Given the wallet supports Digital Credentials API requests
     When the wallet receives a DC API request from an unverified relying party
     Then the request screen is displayed
     And the following warning is displayed above the Cancel and Share buttons 'Warning: The identity of this relying party could not be verified. Review carefully before sharing your data.'
     And the 'I understand the risks and agree to share my data' switch is displayed
 
-  @US_WUWARPCBV_TC_07
+  @US_WUWARPCBV_TC_07 @manual:
   Scenario: Disable sharing by default
     Given the wallet supports Digital Credentials API requests
     When the wallet receives a valid DC API request from an unverified relying party
     Then the risk acknowledgement switch is off by default
     And the Share button is disabled
 
-  @US_WUWARPCBV_TC_08
+  @US_WUWARPCBV_TC_08 @manual:
   Scenario: Enable sharing after acknowledgement
     Given an unverified DC API request is displayed
     And all other sharing prerequisites are satisfied
@@ -81,7 +81,7 @@ Feature: Warn users when a relying party cannot be verified
     And the unverified requester warning remains displayed
     And no document data is automatically shared
 
-  @US_WUWARPCBV_TC_09
+  @US_WUWARPCBV_TC_09 @manual:
   Scenario: Share data after acknowledgement
     Given a valid unverified DC API request is displayed
     And the risk acknowledgement switch is off
@@ -91,7 +91,7 @@ Feature: Warn users when a relying party cannot be verified
     Then the DC API presentation completes successfully
     And only the approved document data is shared with the relying party
 
-  @US_WUWARPCBV_TC_10
+  @US_WUWARPCBV_TC_10 @manual:
   Scenario: Prevent sharing without acknowledgement
     Given a valid unverified DC API request is displayed
     And the risk acknowledgement switch is off
@@ -101,7 +101,7 @@ Feature: Warn users when a relying party cannot be verified
     And the presentation does not proceed to sharing
     And no credential-bearing DC API response is returned
 
-  @US_WUWARPCBV_TC_11
+  @US_WUWARPCBV_TC_11 @manual:
   Scenario: Cancel without acknowledgement
     Given an unverified DC API request is displayed
     And the risk acknowledgement switch is off
