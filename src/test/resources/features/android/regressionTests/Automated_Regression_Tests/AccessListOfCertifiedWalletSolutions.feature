@@ -7,7 +7,8 @@ Feature: Access the official list of certified Wallet Solutions
   #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/354
 
   @US_ALOCWS_TC_01
-  Scenario: Display Trust Mark when opening the Wallet for the first time
+  Scenario: Display Trust Mark when openi
+  ng the Wallet for the first time
     Given the user opens the Wallet for first time
     And the Wallet displays Trust Mark view
     When the user selects the Continue button

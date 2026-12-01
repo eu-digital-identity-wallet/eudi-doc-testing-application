@@ -10,6 +10,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.junit.Assert;
+import org.openqa.selenium.ScreenOrientation;
 import org.openqa.selenium.WebElement;
 import java.io.IOException;
 import java.util.List;
@@ -634,12 +635,10 @@ public class AutomatedStepDefs {
         public void theUserIsRedirectedToTheIssuerServiceForAuthenticationAndAuthorization(String issuerType) throws InterruptedException {
             this.issuerType = issuerType;
             if ("Python".equalsIgnoreCase(this.issuerType)) {
-                if ("credential offer ".equalsIgnoreCase(issuanceMethod)) {
-                    test.mobile().issuer().selectCountryOfOrigin();
-                    test.mobile().issuer().clickFormEu();
-                    test.mobile().issuer().scrollUntilFindSubmit();
-                    test.mobile().issuer().clickSubmit();
-                }
+                test.mobile().issuer().selectCountryOfOrigin();
+                test.mobile().issuer().clickFormEu();
+                test.mobile().issuer().scrollUntilFindSubmit();
+                test.mobile().issuer().clickSubmit();
                 test.mobile().issuer().formIsDisplayed();
                 test.mobile().issuer().chooseBirthDate();
                 test.mobile().issuer().enterFamilyName();
