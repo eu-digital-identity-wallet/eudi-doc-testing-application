@@ -13714,4 +13714,64 @@ public class ManuallyStepDefs {
     public void aDocumentStatusCheckNowIdentifiesTheDocumentAsUnrecognised() {
         //manual
     }
+
+    @Given("relaxed policy configured for an attestation")
+    public void relaxedPolicyConfiguredForAnAttestation() {
+        //manual
+    }
+
+    @And("Check Registration Certificates is enabled")
+    public void checkRegistrationCertificatesIsEnabled() {
+        //manual
+    }
+
+    @And("the wallet application has been restarted")
+    public void theWalletApplicationHasBeenRestarted() {
+        //manual
+    }
+
+    @When("the user opens a valid credential offer from the issuer")
+    public void theUserOpensAValidCredentialOfferFromTheIssuer() {
+        //manual
+    }
+
+    @Then("credential issuance is blocked")
+    public void credentialIssuanceIsBlocked() {
+        //manual
+    }
+
+    @And("an alert titled Issuance blocked is displayed")
+    public void anAlertTitledIssuanceBlockedIsDisplayed() {
+        //manual
+    }
+
+    @And("no new credential is added to the wallet")
+    public void noNewCredentialIsAddedToTheWallet() {
+        //manual
+    }
+
+    @And("the Close button is enabled")
+    public void theCloseButtonIsEnabled() {
+        //manual
+    }
+
+    @Given("strict policy configured for an attestation")
+    public void strictPolicyConfiguredForAnAttestation() {
+        //manual
+    }
+
+    @Given("credential issuance has been blocked")
+    public void credentialIssuanceHasBeenBlocked() {
+        //manual
+    }
+
+    @And("the Issuance blocked alert is displayed")
+    public void theIssuanceBlockedAlertIsDisplayed() {
+        //manual
+    }
+
+    @Then("the alert is closed")
+    public void theAlertIsClosed() {
+        //manual
+    }
 }
