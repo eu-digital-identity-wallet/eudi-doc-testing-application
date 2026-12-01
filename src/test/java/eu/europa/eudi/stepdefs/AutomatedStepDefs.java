@@ -573,10 +573,12 @@ public class AutomatedStepDefs {
         @When("the Wallet app prompts for the transaction code")
         public void theWalletAppPromptsForTheTransactionCode() throws InterruptedException {
             if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-                test.mobile().issuer().selectCountryOfOrigin();
-                test.mobile().issuer().clickFormEu();
-                test.mobile().issuer().scrollUntilFindSubmit();
-                test.mobile().issuer().clickSubmit();
+                if ("credential offer ".equalsIgnoreCase(issuanceMethod)) {
+                    test.mobile().issuer().selectCountryOfOrigin();
+                    test.mobile().issuer().clickFormEu();
+                    test.mobile().issuer().scrollUntilFindSubmit();
+                    test.mobile().issuer().clickSubmit();
+                }
                 test.mobile().issuer().formIsDisplayed();
                 test.mobile().issuer().chooseBirthDate();
                 test.mobile().issuer().enterFamilyName();
@@ -632,10 +634,12 @@ public class AutomatedStepDefs {
         public void theUserIsRedirectedToTheIssuerServiceForAuthenticationAndAuthorization(String issuerType) throws InterruptedException {
             this.issuerType = issuerType;
             if ("Python".equalsIgnoreCase(this.issuerType)) {
-                test.mobile().issuer().selectCountryOfOrigin();
-                test.mobile().issuer().clickFormEu();
-                test.mobile().issuer().scrollUntilFindSubmit();
-                test.mobile().issuer().clickSubmit();
+                if ("credential offer ".equalsIgnoreCase(issuanceMethod)) {
+                    test.mobile().issuer().selectCountryOfOrigin();
+                    test.mobile().issuer().clickFormEu();
+                    test.mobile().issuer().scrollUntilFindSubmit();
+                    test.mobile().issuer().clickSubmit();
+                }
                 test.mobile().issuer().formIsDisplayed();
                 test.mobile().issuer().chooseBirthDate();
                 test.mobile().issuer().enterFamilyName();

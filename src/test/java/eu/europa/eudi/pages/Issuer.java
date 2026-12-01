@@ -1255,10 +1255,12 @@ public class Issuer {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobileWebDriverFactory().androidDriver.rotate(ScreenOrientation.PORTRAIT);
         }
+        if ("credential offer".equalsIgnoreCase(issuanceMethod)) {
         selectCountryOfOrigin();
         clickFormEu();
         scrollUntilFindSubmit();
         clickSubmit();
+        }
         formIsDisplayed();
         chooseBirthDate();
         enterFamilyName();
