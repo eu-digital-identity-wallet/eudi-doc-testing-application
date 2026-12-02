@@ -3484,6 +3484,36 @@ public class Wallet {
         }
     }
 
+    public void scrollUntilDataDeletionRequestInitiation() throws InterruptedException {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(1));
+
+            for (int i = 0; i < 7; i++) {
+                try {
+                    WebElement pidElement = driver.findElement(eu.europa.eudi.elements.android.WalletElements.dataDeletionRequestInitiation);
+                    if (pidElement.isDisplayed()) break;
+                } catch (Exception e) {
+                    MobileActionsUtils.slowScroll();
+                }
+            }
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(50));
+
+        } else {
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            int i = 1;
+            while (i < 6) {
+                WebElement scrollView = driver.findElement(AppiumBy.className("XCUIElementTypeScrollView"));
+                String elementId = ((RemoteWebElement) scrollView).getId();
+                Map<String, Object> params = new HashMap<>();
+                params.put("direction", "up");
+                params.put("element", elementId);
+                driver.executeScript("mobile: swipe", params);
+                i++;
+            }
+        }
+    }
+
     public void initiateDeletionIsDisplayed() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.initiateDeletion)).getText();

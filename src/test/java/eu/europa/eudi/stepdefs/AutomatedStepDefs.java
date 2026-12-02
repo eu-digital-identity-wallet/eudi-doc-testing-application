@@ -574,12 +574,10 @@ public class AutomatedStepDefs {
         @When("the Wallet app prompts for the transaction code")
         public void theWalletAppPromptsForTheTransactionCode() throws InterruptedException {
             if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-                if ("credential offer ".equalsIgnoreCase(issuanceMethod)) {
-                    test.mobile().issuer().selectCountryOfOrigin();
-                    test.mobile().issuer().clickFormEu();
-                    test.mobile().issuer().scrollUntilFindSubmit();
-                    test.mobile().issuer().clickSubmit();
-                }
+                test.mobile().issuer().selectCountryOfOrigin();
+                test.mobile().issuer().clickFormEu();
+                test.mobile().issuer().scrollUntilFindSubmit();
+                test.mobile().issuer().clickSubmit();
                 test.mobile().issuer().formIsDisplayed();
                 test.mobile().issuer().chooseBirthDate();
                 test.mobile().issuer().enterFamilyName();
@@ -1136,7 +1134,7 @@ public class AutomatedStepDefs {
                         test.mobile().issuer().fillLoginForm();
                     }
                 } else {
-                    test.mobile().issuer().issuePID(this.credential);
+                    test.mobile().issuer().issuePIDFromCross(this.credential);
                 }
         }
 
@@ -2063,7 +2061,8 @@ public class AutomatedStepDefs {
     }
 
     @And("the Wallet logs the data deletion request initiation")
-    public void theWalletLogsTheDataDeletionRequestInitiation() {
+    public void theWalletLogsTheDataDeletionRequestInitiation() throws InterruptedException {
+        test.mobile().wallet().scrollUntilDataDeletionRequestInitiation();
         test.mobile().wallet().dataDeletionRequestInitiation();
         test.mobile().wallet().clickdataDeletionRequestInitiation();
         test.mobile().wallet().previousDataDeletionIsDisplayed();

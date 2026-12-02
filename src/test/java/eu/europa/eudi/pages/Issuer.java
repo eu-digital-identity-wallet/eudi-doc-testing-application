@@ -1285,6 +1285,38 @@ public class Issuer {
         clickAuthorize();
     }
 
+    public void issuePIDFromCross(String credential) throws InterruptedException {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().androidDriver.rotate(ScreenOrientation.PORTRAIT);
+        }
+        selectCountryOfOrigin();
+        clickFormEu();
+        scrollUntilFindSubmit();
+        clickSubmit();
+        formIsDisplayed();
+        chooseBirthDate();
+        enterFamilyName();
+        enterGivenName();
+        scrollUntilCountryCodePid();
+        enterCountryCode();
+        scrollUntilCountry();
+        enterCountry();
+        scrollUntilFindConfirm();
+        clickConfirm();
+        authorizeIsDisplayed();
+        if ("PID (SD-JWT)".equalsIgnoreCase(credential)) {
+            if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_issuer_authorization_sd_jwt_android.yml");
+            } else {
+                verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_issuer_authorization_sd_jwt.yml");
+            }
+        } else {
+            verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_issuer_authorization.yml");
+        }
+        scrollUntilAuthorize();
+        clickAuthorize();
+    }
+
     public void issueLoyalty() throws InterruptedException {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobileWebDriverFactory().androidDriver.rotate(ScreenOrientation.PORTRAIT);
