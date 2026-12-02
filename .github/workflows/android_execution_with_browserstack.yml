@@ -179,14 +179,12 @@ jobs:
         env:
           TEST_CASES: ${{ inputs.test-cases }}
         run: |
-          TEST_TAGS="@$TEST_CASES and @ANDROID"
-
-          echo "Running tests: $TEST_TAGS"
-
-          mvn clean verify -ntp \
-            -Dcucumber.filter.tags="$TEST_TAGS" \
-            -Dbrowserstack.device.logs.enabled="${{ inputs.device-logs }}" \
-            -Dapp.environment="${{ inputs.environment }}"
+            TEST_TAGS="@$TEST_CASES and @ANDROID"
+            echo "Running tests: $TEST_TAGS"
+            
+            mvn clean verify -ntp \
+              -Dcucumber.filter.tags="$TEST_TAGS" \
+              -Dbrowserstack.device.logs.enabled="${{ inputs.device-logs-enabled }}"
 
       # ---------------- RERUN PASS 1 ----------------
       - name: Rerun Pass 1
@@ -244,68 +242,18 @@ jobs:
         if: always()
         run: python3 merge_serenity_results.py || true
 
-      # ---------------- DEBUG BEFORE AGGREGATE ----------------
-      - name: Debug Serenity JSON Results Before Aggregate
-        if: always()
-        run: |
-          REPORT_DIR="target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo"
-
-          echo "========== JSON FILES =========="
-
-          find "$REPORT_DIR" -type f -name '*.json'
-
-          echo "========== ACTUAL TEST RESULTS =========="
-
-          find "$REPORT_DIR" -type f -name '*.json' \
-            -exec jq -c '
-              select(type == "object") |
-              select(has("testSteps")) |
-              {
-                name,
-                result,
-                id,
-                methodName,
-                examples: ((.dataTable.rows // []) | length),
-                tags
-              }
-            ' {} \;
-
       # ---------------- REPORT ----------------
       - name: Generate Serenity Report
         if: always()
         run: |
-          mvn serenity:aggregate
+          mvn serenity:aggregate -Dtags="@${{ inputs.test-cases }} and (@ANDROID or @IOS)"
 
-      # ---------------- DEBUG AFTER AGGREGATE ----------------
-      - name: Debug Serenity JSON Results After Aggregate
-        if: always()
-        run: |
-          REPORT_DIR="target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo"
-
-          echo "========== RESULTS AFTER AGGREGATION =========="
-
-          find "$REPORT_DIR" -type f -name '*.json' \
-            -exec jq -c '
-              select(type == "object") |
-              select(has("testSteps")) |
-              {
-                name,
-                result,
-                id,
-                methodName,
-                examples: ((.dataTable.rows // []) | length),
-                tags
-              }
-            ' {} \;
-
-      # ---------------- CUSTOM CSS ----------------
       - name: Replace Serenity Core CSS
         if: always()
         run: |
           REPORT_DIR="target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo"
+          cp src/test/resources/custom-style.css "$REPORT_DIR/css/core.css" || true
 
-          cp src/test/resources/custom-style.css \
-            "$REPORT_DIR/css/core.css" || true
 
       # ---------------- ARTIFACTS ----------------
       - name: Upload Serenity Report
