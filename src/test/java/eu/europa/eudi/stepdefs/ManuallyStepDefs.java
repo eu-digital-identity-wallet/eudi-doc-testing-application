@@ -13774,4 +13774,49 @@ public class ManuallyStepDefs {
     public void theAlertIsClosed() {
         //manual
     }
+
+    @Given("the wallet contains a revoked and a non-revoked document")
+    public void theWalletContainsARevokedAndANonRevokedDocument() {
+        //manual
+    }
+
+    @When("a background reissuance process is triggered")
+    public void aBackgroundReissuanceProcessIsTriggered() {
+        //manual
+    }
+
+    @Then("the revoked document is excluded from background reissuance")
+    public void theRevokedDocumentIsExcludedFromBackgroundReissuance() {
+        //manual
+    }
+
+    @And("the non-revoked document is included in background reissuance")
+    public void theNonRevokedDocumentIsIncludedInBackgroundReissuance() {
+        //manual
+    }
+
+    @Given("the document is not revoked")
+    public void theDocumentIsNotRevoked() {
+        //manual
+    }
+
+    @And("the user is viewing the details of the document")
+    public void theUserIsViewingTheDetailsOfTheDocument() {
+        //manual
+    }
+
+    @When("the document becomes revoked")
+    public void theDocumentBecomesRevoked() {
+        //manual
+    }
+
+    @Then("the reissue action is disabled on the issuer card")
+    public void theReissueActionIsDisabledOnTheIssuerCard() {
+        //manual
+    }
+
+    @And("the reissue action is disabled in the document options menu")
+    public void theReissueActionIsDisabledInTheDocumentOptionsMenu() {
+        //manual
+    }
 }

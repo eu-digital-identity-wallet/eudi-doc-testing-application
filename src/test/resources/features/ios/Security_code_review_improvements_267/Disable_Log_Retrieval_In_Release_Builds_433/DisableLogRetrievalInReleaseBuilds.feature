@@ -4,9 +4,9 @@ Feature: Disable log retrieval in release builds
   I want release versions of the wallet to avoid creating or exposing retrievable log files
   So that sensitive information cannot be retained or accessed from the production application
 
-  #
+  #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/433
 
-  @US_DLRIRB_TC_01
+  @US_DLRIRB_TC_01 @manual:Passed
   Scenario: Hide Retrieve logs in release builds
     Given the user has installed a release build of the wallet
     And the wallet is unlocked
