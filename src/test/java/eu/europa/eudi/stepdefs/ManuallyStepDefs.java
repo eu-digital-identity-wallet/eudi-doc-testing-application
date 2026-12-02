@@ -13394,12 +13394,12 @@ public class ManuallyStepDefs {
         //manual
     }
 
-    @And("the following warning is displayed above the Cancel and Share buttons {string}")
+    @And("the following warning is displayed above the Cancel and Share buttons 'Warning: The identity of this relying party could not be verified. Review carefully before sharing your data.'")
     public void theFollowingWarningIsDisplayedAboveTheCancelAndShareButtonsWarningTheIdentityOfThisRelyingPartyCouldNotBeVerifiedReviewCarefullyBeforeSharingYourData() {
         //manual
     }
 
-    @And("the {string} switch is displayed")
+    @And("the 'I understand the risks and agree to share my data' switch is displayed")
     public void theIUnderstandTheRisksAndAgreeToShareMyDataSwitchIsDisplayed() {
         //manual
     }

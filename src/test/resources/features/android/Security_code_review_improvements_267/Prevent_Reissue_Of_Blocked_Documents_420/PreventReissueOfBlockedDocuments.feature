@@ -4,13 +4,13 @@ Feature: Prevent reissue of blocked documents
 
   #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/420
 
-  @US_PROBD_TC_01
+  @US_PROBD_TC_01 @manual:Passed
   Scenario: Reissue action is hidden on the issuer card for a revoked document
     Given a document with status Revoked exists in the wallet
     When the user views the issuer card for the revoked document
     Then the reissue action is hidden
 
-  @US_PROBD_TC_02
+  @US_PROBD_TC_02 @manual:Passed
   Scenario: Reissue action is disabled in the documents options menu for a revoked document
     Given a document with status Revoked exists in the wallet
     When the user opens the documents options menu for the revoked document
@@ -24,7 +24,7 @@ Feature: Prevent reissue of blocked documents
     Then the revoked document is excluded from background reissuance
     And the non-revoked document is included in background reissuance
 
-  @US_PROBD_TC_04
+  @US_PROBD_TC_04 @manual:Passed
   Scenario: Reissue action is not possible after a document becomes revoked while its details are open
     Given the document is not revoked
     And the user is viewing the details of the document
