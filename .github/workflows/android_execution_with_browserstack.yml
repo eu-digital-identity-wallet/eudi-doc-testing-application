@@ -247,6 +247,23 @@ jobs:
         run: python3 merge_serenity_results.py || true
 
       # ---------------- REPORT ----------------
+
+      - name: Filter Report JSONs
+        if: always()
+        run: |
+          python3 - <<'EOF'
+          import glob, json, os
+          tag = "@${{ inputs.test-cases }}"
+          for f in glob.glob("target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo/*.json"):
+              try:
+                  data = json.load(open(f, encoding="utf-8"))
+              except Exception:
+                  continue
+              names = {t.get("name") for t in data.get("tags", [])}
+              if tag not in names:
+                  os.remove(f)
+          EOF
+
       - name: Generate Serenity Report
         if: always()
         run: |
