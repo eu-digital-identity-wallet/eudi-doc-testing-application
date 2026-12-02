@@ -34,7 +34,6 @@ on:
           - dev
         default: dev
 
-
 jobs:
   build:
     runs-on: macos-latest
@@ -48,7 +47,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          clean: false
+          clean: true
           lfs: false
           ref: ${{ inputs.branch-to-checkout }}
 
@@ -68,43 +67,47 @@ jobs:
       # ---------------- CLEAN ----------------
       - name: Clean Old Results
         run: |
-          rm -rf target/serenity
-          rm -rf target/site/reports
-          rm -f target/rerun.txt target/rerun2.txt target/rerun3.txt target/rerun4.txt
-          find src/test/resources/features -type d -name ui -path "*logs*" -exec rm -rf {} + || true
+          rm -rf target
+          rm -f session_map.txt
 
+          find src/test/resources/features -type d \
+            -name ui -path "*logs*" -exec rm -rf {} + || true
+
+          echo "Old results completely removed"
+
+      # ---------------- CHROME ----------------
       - name: Prepare Chrome and Selenium Manager
         shell: bash
         run: |
-         set -e
+          set -e
 
-         CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+          CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
-         echo "========== Chrome =========="
-         "$CHROME" --version
+          echo "========== Chrome =========="
+          "$CHROME" --version
 
-         echo "========== Remove Selenium Manager cache =========="
-         rm -rf "$HOME/.cache/selenium"
+          echo "========== Remove Selenium Manager cache =========="
+          rm -rf "$HOME/.cache/selenium"
 
-         echo "========== Remove manually installed ChromeDriver =========="
-         brew uninstall --ignore-dependencies chromedriver 2>/dev/null || true
-         rm -f /usr/local/bin/chromedriver 2>/dev/null || true
-         rm -f /opt/homebrew/bin/chromedriver 2>/dev/null || true
+          echo "========== Remove manually installed ChromeDriver =========="
+          brew uninstall --ignore-dependencies chromedriver 2>/dev/null || true
+          rm -f /usr/local/bin/chromedriver 2>/dev/null || true
+          rm -f /opt/homebrew/bin/chromedriver 2>/dev/null || true
 
-         echo "========== ChromeDriver on PATH =========="
-         if command -v chromedriver >/dev/null 2>&1; then
-         which chromedriver
-         chromedriver --version
-         else
-         echo "No ChromeDriver on PATH"
-         fi
+          echo "========== ChromeDriver on PATH =========="
+          if command -v chromedriver >/dev/null 2>&1; then
+            which chromedriver
+            chromedriver --version
+          else
+            echo "No ChromeDriver on PATH"
+          fi
 
-         echo "========== Selenium cache =========="
-         if [ -d "$HOME/.cache/selenium" ]; then
-         find "$HOME/.cache/selenium" -maxdepth 3 -type f -print
-         else
-         echo "Selenium cache is clean."
-         fi
+          echo "========== Selenium cache =========="
+          if [ -d "$HOME/.cache/selenium" ]; then
+            find "$HOME/.cache/selenium" -maxdepth 3 -type f -print
+          else
+            echo "Selenium cache is clean."
+          fi
 
       - name: Initialize Session Map
         run: echo "" > session_map.txt
@@ -122,7 +125,7 @@ jobs:
       - name: Check BrowserStack Credentials
         run: |
           curl -u "${BROWSERSTACK_USERNAME}:${BROWSERSTACK_ACCESS_KEY}" \
-          https://api.browserstack.com/automate/plan.json
+            https://api.browserstack.com/automate/plan.json
 
       # ---------------- BUILD ID ----------------
       - name: Get Latest BrowserStack Build ID
@@ -134,14 +137,15 @@ jobs:
 
           echo "buildid=$BUILD_ID" >> $GITHUB_OUTPUT
 
+      # ---------------- CHROME DIAGNOSTICS ----------------
       - name: Diagnose Chrome and ChromeDriver
         run: |
-         echo "========== Chrome =========="
-         /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --version || true
+          echo "========== Chrome =========="
+          /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --version || true
 
-         echo "========== ChromeDriver =========="
-         which chromedriver || true
-         chromedriver --version || true
+          echo "========== ChromeDriver =========="
+          which chromedriver || true
+          chromedriver --version || true
 
           echo "========== Selenium Manager cache =========="
           ls -la ~/.cache/selenium 2>/dev/null || true
@@ -155,27 +159,28 @@ jobs:
 
       - name: Inspect Chrome installations
         run: |
-         echo "===== Applications ====="
-         ls -la /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome || true
+          echo "===== Applications ====="
+          ls -la /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome || true
 
-         echo "===== Chrome locations ====="
-         which -a google-chrome || true
-         which -a chrome || true
-         which -a chromium || true
+          echo "===== Chrome locations ====="
+          which -a google-chrome || true
+          which -a chrome || true
+          which -a chromium || true
 
-         echo "===== Chrome processes ====="
-         ps aux | grep -i '[C]hrome' || true
+          echo "===== Chrome processes ====="
+          ps aux | grep -i '[C]hrome' || true
 
-         echo "===== Chrome version ====="
-         /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --version || true
+          echo "===== Chrome version ====="
+          /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --version || true
 
-      # ---------------- TEST EXECUTION (FIXED) ----------------
+      # ---------------- TEST EXECUTION ----------------
       - name: Run Android Tests on BrowserStack
         continue-on-error: true
         env:
           TEST_CASES: ${{ inputs.test-cases }}
         run: |
           TEST_TAGS="@$TEST_CASES and @ANDROID"
+
           echo "Running tests: $TEST_TAGS"
 
           mvn clean verify -ntp \
@@ -183,118 +188,93 @@ jobs:
             -Dbrowserstack.device.logs.enabled="${{ inputs.device-logs }}" \
             -Dapp.environment="${{ inputs.environment }}"
 
-      # ---------------- BACKUP RESULTS ----------------
-      - name: Backup Serenity JSON Results
+      # ---------------- DEBUG BEFORE AGGREGATE ----------------
+      - name: Debug Serenity JSON Results Before Aggregate
         if: always()
         run: |
-          mkdir -p target/serenity-backup
-          cp target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo/*.json target/serenity-backup/ || true
-          
-          # ---------------- RERUN PASS 1 ----------------
-      - name: Rerun Pass 1
-        if: always()
-        run: |
-          if [ -s target/rerun.txt ]; then
-            mvn test -Dtest=RerunTestRunner -Dapp.environment="${{ inputs.environment }}"
-          else
-            echo "No rerun.txt found"
-          fi
+          REPORT_DIR="target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo"
 
-      - name: Merge Results Pass 1
-        if: always()
-        run: python3 merge_serenity_results.py || true
+          echo "========== JSON FILES =========="
 
-      # ---------------- RERUN PASS 2 ----------------
-      - name: Rerun Pass 2
-        if: always()
-        run: |
-          if [ -s target/rerun2.txt ]; then
-            mvn test -Dtest=RerunTestRunner2 -Dcucumber.features="@target/rerun2.txt" -Dapp.environment="${{ inputs.environment }}"
-          else
-            echo "No rerun2.txt found"
-          fi
+          find "$REPORT_DIR" -type f -name '*.json'
 
-      - name: Merge Results Pass 2
-        if: always()
-        run: python3 merge_serenity_results.py || true
+          echo "========== ACTUAL TEST RESULTS =========="
 
-      # ---------------- RERUN PASS 3 ----------------
-      - name: Rerun Pass 3
-        if: always()
-        run: |
-          if [ -s target/rerun3.txt ]; then
-            mvn test -Dtest=RerunTestRunner3 -Dcucumber.features="@target/rerun3.txt" -Dapp.environment="${{ inputs.environment }}"
-          else
-            echo "No rerun3.txt found"
-          fi
-
-      - name: Merge Results Pass 3
-        if: always()
-        run: python3 merge_serenity_results.py || true
-
-      # ---------------- RERUN PASS 4 ----------------
-      - name: Rerun Pass 4
-        if: always()
-        run: |
-          if [ -s target/rerun4.txt ]; then
-            mvn test -Dtest=RerunTestRunner4 -Dcucumber.features="@target/rerun4.txt" -Dapp.environment="${{ inputs.environment }}"
-          else
-            echo "No rerun4.txt found"
-          fi
-
-      - name: Merge Results Pass 4
-        if: always()
-        run: python3 merge_serenity_results.py || true
+          find "$REPORT_DIR" -type f -name '*.json' \
+            -exec jq -c '
+              select(type == "object") |
+              select(has("testSteps")) |
+              {
+                name,
+                result,
+                id,
+                methodName,
+                examples: ((.dataTable.rows // []) | length),
+                tags
+              }
+            ' {} \;
 
       # ---------------- REPORT ----------------
-
-      - name: Filter Report JSONs
-        if: always()
-        run: |
-          python3 - <<'EOF'
-          import glob, json, os
-          tag = "@${{ inputs.test-cases }}"
-          for f in glob.glob("target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo/*.json"):
-              try:
-                  data = json.load(open(f, encoding="utf-8"))
-              except Exception:
-                  continue
-              names = {t.get("name") for t in data.get("tags", [])}
-              if tag not in names:
-                  os.remove(f)
-          EOF
-
       - name: Generate Serenity Report
         if: always()
         run: |
-          mvn serenity:aggregate -Dtags="@${{ inputs.test-cases }} and (@ANDROID or @IOS)"
+          mvn serenity:aggregate
 
+      # ---------------- DEBUG AFTER AGGREGATE ----------------
+      - name: Debug Serenity JSON Results After Aggregate
+        if: always()
+        run: |
+          REPORT_DIR="target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo"
+
+          echo "========== RESULTS AFTER AGGREGATION =========="
+
+          find "$REPORT_DIR" -type f -name '*.json' \
+            -exec jq -c '
+              select(type == "object") |
+              select(has("testSteps")) |
+              {
+                name,
+                result,
+                id,
+                methodName,
+                examples: ((.dataTable.rows // []) | length),
+                tags
+              }
+            ' {} \;
+
+      # ---------------- CUSTOM CSS ----------------
       - name: Replace Serenity Core CSS
         if: always()
         run: |
           REPORT_DIR="target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo"
-          cp src/test/resources/custom-style.css "$REPORT_DIR/css/core.css" || true
+
+          cp src/test/resources/custom-style.css \
+            "$REPORT_DIR/css/core.css" || true
 
       # ---------------- ARTIFACTS ----------------
       - name: Upload Serenity Report
         uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: android-serenity-report
-          path: target/site/
+          name: android-serenity-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo/
+          if-no-files-found: error
 
       - name: Upload Serenity JSON Results
         uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: android-serenity-json
-          path: target/site/reports/**/**/*.json
+          name: android-serenity-json-${{ github.run_id }}-${{ github.run_attempt }}
+          path: target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo/*.json
 
+      # ---------------- BROWSERSTACK LOGS ----------------
       - name: Show downloaded BrowserStack logs
         if: always() && inputs.device-logs
         run: |
           echo "Searching for BrowserStack logs..."
-          find src/test/resources/features/android -type f -path "*/logs/ui/*" || true
+
+          find src/test/resources/features/android \
+            -type f -path "*/logs/ui/*" || true
 
       - name: Upload Android BrowserStack Logs
         if: always() && inputs.device-logs
