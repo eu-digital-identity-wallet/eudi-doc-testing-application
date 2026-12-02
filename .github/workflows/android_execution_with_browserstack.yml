@@ -184,7 +184,16 @@ jobs:
             
             mvn clean verify -ntp \
               -Dcucumber.filter.tags="$TEST_TAGS" \
-              -Dbrowserstack.device.logs.enabled="${{ inputs.device-logs-enabled }}"
+              -Dbrowserstack.device.logs.enabled="${{ inputs.device-logs }}"
+
+      # ---------------- BACKUP RESULTS ----------------
+      - name: Backup Serenity JSON Results
+        if: always()
+        run: |
+          mkdir -p target/serenity-backup
+
+          cp target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo/*.json \
+            target/serenity-backup/ || true
 
       # ---------------- RERUN PASS 1 ----------------
       - name: Rerun Pass 1
