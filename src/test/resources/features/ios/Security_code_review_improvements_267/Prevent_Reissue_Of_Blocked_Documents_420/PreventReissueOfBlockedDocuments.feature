@@ -18,7 +18,7 @@ Feature: Prevent reissue of blocked documents
     Then the reissue option is disabled
     And the reissue option cannot be selected
 
-  @US_PROBD_TC_03
+  @US_PROBD_TC_03 @manual:Passed
   Scenario: Revoked documents are excluded from background reissuance
     Given the wallet contains a revoked and a non-revoked document
     When a background reissuance process is triggered
