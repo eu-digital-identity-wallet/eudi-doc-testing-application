@@ -13819,4 +13819,29 @@ public class ManuallyStepDefs {
     public void theReissueActionIsDisabledInTheDocumentOptionsMenu() {
         //manual
     }
+
+    @Given("relaxed trust policy is configured")
+    public void relaxedTrustPolicyIsConfigured() {
+        //manual
+    }
+
+    @And("Check Registration Certificates toggle is on")
+    public void checkRegistrationCertificatesToggleIsOn() {
+        //manual
+    }
+
+    @When("the user attemps to issue an attestation from the related issuer")
+    public void theUserAttempsToIssueAnAttestationFromTheRelatedIssuer() {
+        //manual
+    }
+
+    @And("Check Registration Certificates toggle is off")
+    public void checkRegistrationCertificatesToggleIsOff() {
+        //manual
+    }
+
+    @Then("credential issuance proceeds succesfully")
+    public void credentialIssuanceProceedsSuccesfully() {
+        //manual
+    }
 }
