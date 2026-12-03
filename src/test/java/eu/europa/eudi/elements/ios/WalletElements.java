@@ -38,7 +38,7 @@ public class WalletElements {
     public static By documentsPageIsDisplayed = AppiumBy.iOSNsPredicateString("type == 'XCUIElementTypeStaticText' AND name == 'Documents'");
     public static By PIDIsDisplayed = AppiumBy.iOSNsPredicateString("(type == 'XCUIElementTypeStaticText' AND name == 'PID') OR (type == 'XCUIElementTypeStaticText' AND name == 'eu_pid_doctype_name') OR (type == 'XCUIElementTypeStaticText' AND name == 'PID (MSO Mdoc)')");
     public static By clickBackButton = AppiumBy.iOSNsPredicateString("type == 'XCUIElementTypeButton' AND name == 'back_button'");
-    public static By clickBackButtonSign = By.xpath("//XCUIElementTypeButton[@name=\"back_button\"]");
+    public static By clickBackButtonSign = By.xpath("//XCUIElementTypeButton[@name=\"chevron.left\"]");
     public static By clickToAddDocument = By.id("plus");
     public static By clickFromList = By.id("Choose from list");
     public static By secondPidIsDisplayed = AppiumBy.iOSNsPredicateString("(type == 'XCUIElementTypeStaticText' AND name == 'PID (MSO Mdoc)') OR (type == 'XCUIElementTypeStaticText' AND name == 'PID (MSO MDoc)')");

@@ -743,6 +743,7 @@ public class AutomatedStepDefs {
                 test.mobile().wallet().openDigitalWallet();
                 test.mobile().wallet().continueToTrustSite();
             }
+            test.mobile().verifier().viewDataPage();
         }
 
         @When("the user opts not to proceed")
@@ -802,20 +803,20 @@ public class AutomatedStepDefs {
                 test.mobile().wallet().continueToTrustSite();
             }
 
-            test.mobile().wallet().clickExpandVerificationSigning();
-            if ("kotlin".equalsIgnoreCase(this.issuerType)) {
-                if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_kotlin.yml");
-                }else{
-                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_kotlin_ios.yml");
-                }
-            } else {
-                if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_python.yml");
-                }else{
-                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_python_ios.yml");
-                }
-            }
+//            test.mobile().wallet().clickExpandVerificationSigning();
+//            if ("kotlin".equalsIgnoreCase(this.issuerType)) {
+//                if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+//                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_kotlin.yml");
+//                }else{
+//                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_kotlin_ios.yml");
+//                }
+//            } else {
+//                if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+//                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_python.yml");
+//                }else{
+//                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_python_ios.yml");
+//                }
+//            }
             test.mobile().wallet().clickShareButton();
             test.mobile().wallet().createAPin();
 

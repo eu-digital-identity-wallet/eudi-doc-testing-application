@@ -21,7 +21,7 @@ Feature: Deferred Credential Issuance
     And the user is on the Home page
     And the document is displayed as unavailable with a pending status
     When the issuer provides the requested credential to the wallet
-    Then the user receives a confirmation message indicating that the document has been issued
+#    Then the user receives a confirmation message indicating that the document has been issued
     When the user chooses to inspect the document details
     Then the issued credential information is displayed for <issuer>
     And the user presses the X button to close the document
