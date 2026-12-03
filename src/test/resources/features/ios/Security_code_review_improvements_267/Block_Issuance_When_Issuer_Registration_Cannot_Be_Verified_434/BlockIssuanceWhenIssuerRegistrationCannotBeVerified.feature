@@ -26,7 +26,7 @@ Feature: Block issuance when issuer registration cannot be verified
     And no credential is added to the wallet
 
   @US_BIWIRCBV_TC_03 @manual:Passed
-  Scenario: Issuance is enabled with toggle off without RC under relaxed policy
+  Scenario: Issuance goes ahead with toggle off without RC under relaxed policy
     Given relaxed trust policy is configured
     And Check Registration Certificates toggle is off
     And the wallet application has been restarted

@@ -13844,4 +13844,9 @@ public class ManuallyStepDefs {
     public void credentialIssuanceProceedsSuccesfully() {
         //manual
     }
+
+    @Then("the setting e.g. {string} is displayed")
+    public void theSettingEGAllowDocumentsRequestsFromAppsAndWebsitesDCAPIIsDisplayed() {
+        //manual
+    }
 }
