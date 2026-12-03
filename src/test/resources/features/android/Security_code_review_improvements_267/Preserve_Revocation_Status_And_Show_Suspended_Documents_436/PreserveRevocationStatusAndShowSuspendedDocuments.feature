@@ -4,7 +4,7 @@ Feature: Preserve revocation status and show suspended documents
   I want the wallet to preserve a revoked document's status and clearly show when a document is suspended
   So that I do not use a document that the issuer has withdrawn, suspended, or whose status cannot be safely interpreted
 
-  #
+  #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/436
 
   @US_PRSASSD_TC_01 @manual:Passed
   Scenario: Update document status to Revoked

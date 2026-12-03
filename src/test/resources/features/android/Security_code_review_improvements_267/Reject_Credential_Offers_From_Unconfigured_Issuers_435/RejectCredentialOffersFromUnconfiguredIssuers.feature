@@ -4,7 +4,7 @@ Feature: Reject credential offers from unconfigured issuers
   I want the wallet to accept credential offers only from configured issuers for this wallet
   So that credentials are issued only by approved issuers
 
-  #
+  #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/435
 
   @US_RCOFUI_TC_01 @manual:Passed
   Scenario: Accept offers from configured issuers
