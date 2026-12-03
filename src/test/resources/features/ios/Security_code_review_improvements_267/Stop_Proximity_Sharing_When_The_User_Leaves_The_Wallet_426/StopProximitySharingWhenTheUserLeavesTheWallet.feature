@@ -6,7 +6,7 @@ Feature: Stop proximity sharing when the user leaves the wallet
 
   #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/426
 
-  @US_SPSWTULTW_TC_01
+  @US_SPSWTULTW_TC_01 @manual:Passed
   Scenario: Verify that proximity sharing stops when the wallet moves to the background
     Given the wallet is unlocked
     And the user has initiated a proximity presentation
@@ -16,7 +16,7 @@ Feature: Stop proximity sharing when the user leaves the wallet
     Then the proximity-sharing session is terminated
     And the associated QR code is no longer valid for document sharing
 
-  @US_SPSWTULTW_TC_02
+  @US_SPSWTULTW_TC_02 @manual:Passed
   Scenario: Verify that leaving the proximity QR-code screen terminates the session
     Given the wallet is unlocked
     And the user has initiated a proximity presentation
@@ -28,7 +28,7 @@ Feature: Stop proximity sharing when the user leaves the wallet
     And the Home screen is displayed
     And no message related to the proximity-sharing session termination is displayed
 
-  @US_SPSWTULTW_TC_03
+  @US_SPSWTULTW_TC_03 @manual:Passed
   Scenario: Verify that opening Control Center does not terminate proximity sharing
     Given the wallet is unlocked
     And the user has initiated a proximity presentation

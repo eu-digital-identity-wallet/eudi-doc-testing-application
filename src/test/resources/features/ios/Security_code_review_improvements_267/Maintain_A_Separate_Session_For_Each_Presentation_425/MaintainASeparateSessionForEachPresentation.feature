@@ -6,7 +6,7 @@ Feature: Maintain a separate session for each presentation
 
   #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/425
 
-  @US_MASSFEP_TC_01
+  @US_MASSFEP_TC_01 @manual:Passed
   Scenario: Verify session isolation between different presentation types
     Given the wallet is unlocked
     And the wallet contains documents eligible for both presentation requests
@@ -17,7 +17,7 @@ Feature: Maintain a separate session for each presentation
     And the second session contains only data associated with the second presentation request
     And no request-specific data from the first presentation is carried over to the second session
 
-  @US_MASSFEP_TC_02
+  @US_MASSFEP_TC_02 @manual:Passed
   Scenario: Verify that overlapping presentation requests remain isolated
     Given the wallet is unlocked
     And a presentation is active
@@ -27,7 +27,7 @@ Feature: Maintain a separate session for each presentation
     And data from the two presentation requests is not mixed
     And the second presentation request does not reuse the first presentation session
 
-  @US_MASSFEP_TC_03
+  @US_MASSFEP_TC_03 @manual:Passed
   Scenario: Verify that locking the wallet terminates an active presentation
     Given the wallet is unlocked
     And a presentation is active
@@ -36,7 +36,7 @@ Feature: Maintain a separate session for each presentation
     And the associated presentation session is no longer active
     And the interrupted session cannot continue the document presentation
 
-  @US_MASSFEP_TC_04
+  @US_MASSFEP_TC_04 @manual:Passed
   Scenario: Verify dashboard navigation after a remote presentation is interrupted by a wallet lock
     Given the wallet is unlocked
     And a remote presentation is active
@@ -45,7 +45,7 @@ Feature: Maintain a separate session for each presentation
     Then the wallet dashboard is displayed
     And the user is not redirected to the interrupted remote presentation
 
-  @US_MASSFEP_TC_05
+  @US_MASSFEP_TC_05 @manual:Passed
   Scenario: Verify silent presentation termination due to a wallet lock
     Given the wallet is unlocked
     And a presentation is active
@@ -54,4 +54,3 @@ Feature: Maintain a separate session for each presentation
     Then the previous presentation is no longer active
     And no message related to the presentation termination is displayed when the wallet locks
     And no message related to the presentation termination is displayed after login
-
