@@ -48,7 +48,7 @@ if not exist "%REPORT_SOURCE%" (
     exit /b 1
 )
 
-:: Find the report directory (should contain version name like EUDI_Wallet_Version_2026.10.43-Demo)
+:: Find the report directory (should contain version name like EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android)
 set REPORT_DIR=
 for /d %%d in ("%REPORT_SOURCE%\*" ) do (
     if not defined REPORT_DIR set REPORT_DIR=%%d

@@ -19,7 +19,7 @@ tags: [serenity, reports, packaging, compression, 7z, sharing, optimization]
 
 ## The Problem
 
-Your `target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo/` directory contains **4000+ files**:
+Your `target/site/reports/EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android/` directory contains **4000+ files**:
 
 | Category | File Count | Needed? |
 |----------|-----------|---------|

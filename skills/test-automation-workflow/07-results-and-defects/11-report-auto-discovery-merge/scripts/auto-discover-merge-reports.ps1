@@ -10,7 +10,7 @@
     if the same filename appears in more than one report, the later report's file
     replaces (overwrites) the earlier one. This handles nested wrapper structures such
     as android-serenity-report(2)/EUDI_Wallet_Version_2025.10.31-Demo and
-    android-serenity-report(2)/reports/EUDI_Wallet_Version_2026.10.43-Demo.
+    android-serenity-report(2)/reports/EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android.
 
 .PARAMETER ReportsRoot
     Root directory to search for report folders. Default: target\site\reports
@@ -32,7 +32,7 @@
     .\auto-discover-merge-reports.ps1 -ReportsRoot "C:\reports" -OutputDir "C:\reports\All_In_One"
 
 .EXAMPLE
-    .\auto-discover-merge-reports.ps1 -OutputDir "target\site\reports\Merged_Report" -CopyTo "target\site\reports\EUDI_Wallet_Version_2026.10.43-Demo"
+    .\auto-discover-merge-reports.ps1 -OutputDir "target\site\reports\Merged_Report" -CopyTo "target\site\reports\EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android"
 #>
 [CmdletBinding()]
 param(

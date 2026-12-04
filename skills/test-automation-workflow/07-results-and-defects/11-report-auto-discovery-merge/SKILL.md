@@ -26,9 +26,9 @@ tags: [serenity, reports, merge, auto-discovery, combine, delivery]
 
 1. **Discovers** every folder matching `EUDI_Wallet_Version_*` anywhere under the
    reports root (recursively). This picks up both layouts:
-   - `target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo`
+   - `target/site/reports/EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android
    - `target/site/reports/android-serenity-report(2)/EUDI_Wallet_Version_2025.10.31-Demo`
-   - `target/site/reports/android-serenity-report(2)/reports/EUDI_Wallet_Version_2026.10.43-Demo`
+   - `target/site/reports/android-serenity-report(2)/reports/EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android`
 2. **Validates** each candidate is a real Serenity report (must contain `index.html`).
 3. **Merges** all discovered reports into one output folder:
    - Every file is copied (subfolders included, so asset folders like `bootstrap/`,
@@ -97,7 +97,7 @@ overwrites same-named files with later reports' versions.
 .\scripts\auto-discover-merge-reports.ps1 -ReportsRoot "C:\reports" -OutputDir "C:\reports\All_In_One"
 
 # Merge AND copy the result into the "current" report folder (overwrites its files)
-.\scripts\auto-discover-merge-reports.ps1 -OutputDir "target\site\reports\Merged_Report" -CopyTo "target\site\reports\EUDI_Wallet_Version_2026.10.43-Demo"
+.\scripts\auto-discover-merge-reports.ps1 -OutputDir "target\site\reports\Merged_Report" -CopyTo "target\site\reports\EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android"
 ```
 
 > **Note for automation / agents:** when calling the script through a nested
@@ -114,7 +114,7 @@ powershell -Command "& 'skills\test-automation-workflow\07-results-and-defects\1
 | `-ReportsRoot` | Root directory searched for report folders. Defaults to `target/site/reports`. |
 | `-NamePattern` | Folder name pattern to match. Defaults to `EUDI_Wallet_Version_*`. |
 | `-OutputDir` | Destination folder for the combined report. Defaults to `target/site/reports/Merged_Report`. |
-| `-CopyTo` | Optional existing folder (e.g. the current report `EUDI_Wallet_Version_2026.10.43-Demo`) that receives all merged files, overwriting existing ones. |
+| `-CopyTo` | Optional existing folder (e.g. the current report `EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android`) that receives all merged files, overwriting existing ones. |
 
 ---
 
@@ -130,13 +130,13 @@ powershell -Command "& 'skills\test-automation-workflow\07-results-and-defects\1
 
   Discovered reports: 8
     1. ...\android-serenity-report(2)\EUDI_Wallet_Version_2025.10.31-Demo
-    2. ...\android-serenity-report(2)\reports\EUDI_Wallet_Version_2026.10.43-Demo
+    2. ...\android-serenity-report(2)\reports\EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android
     3. ...\android-serenity-report(7)\EUDI_Wallet_Version_2025.12.34-Demo
-    4. ...\android-serenity-report(7)\reports\EUDI_Wallet_Version_2026.10.43-Demo
+    4. ...\android-serenity-report(7)\reports\EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android
     5. ...\android-serenity-report(8)\EUDI_Wallet_Version_2025.12.34-Demo
-    6. ...\android-serenity-report(8)\reports\EUDI_Wallet_Version_2026.10.43-Demo
+    6. ...\android-serenity-report(8)\reports\EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android
     7. ...\android-serenity-report(9)\EUDI_Wallet_Version_2025.12.34-Demo
-    8. ...\android-serenity-report(9)\reports\EUDI_Wallet_Version_2026.10.43-Demo
+    8. ...\android-serenity-report(9)\reports\EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android
 
 ============================================
   Complete! 8 reports merged into:
@@ -184,7 +184,7 @@ which is fast, but on a slow disk allow a few minutes. Set a generous command ti
 ### `-CopyTo` folder not found
 
 The folder must already exist (the script does not create it). Point it at an existing
-report folder such as `target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo`.
+report folder such as `target/site/reports/EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android`.
 
 ---
 
