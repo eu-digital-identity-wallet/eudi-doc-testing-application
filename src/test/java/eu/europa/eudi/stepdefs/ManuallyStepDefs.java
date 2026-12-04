@@ -13569,7 +13569,7 @@ public class ManuallyStepDefs {
         //manual
     }
 
-    @Then("the requester name is displayed as {string}")
+    @Then("the requester name is displayed as 'Verifier'")
     public void theRequesterNameIsDisplayedAsVerifier() {
         //manual
     }
@@ -13605,7 +13605,7 @@ public class ManuallyStepDefs {
     }
 
 
-    @And("the following warning is displayed above the Accept and Reject buttons {string}")
+    @And("the following warning is displayed above the Accept and Reject buttons 'Warning: The identity of this relying party could not be verified. Review carefully before sharing your data'")
     public void theFollowingWarningIsDisplayedAboveTheAcceptAndRejectButtonsWarningTheIdentityOfThisRelyingPartyCouldNotBeVerifiedReviewCarefullyBeforeSharingYourData() {
         //manual
     }
