@@ -6,7 +6,7 @@ Feature: Require authentication in the iOS ID Provider extension
 
   #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/418
 
-  @US_RAITIIPE_TC_01 @manual:@manual:Passed
+  @US_RAITIIPE_TC_01 @manual:Passed
   Scenario: The authentication screen is displayed before the request screen for a website request
     Given a website has requested a document
     When the ID Provider extension is invoked
