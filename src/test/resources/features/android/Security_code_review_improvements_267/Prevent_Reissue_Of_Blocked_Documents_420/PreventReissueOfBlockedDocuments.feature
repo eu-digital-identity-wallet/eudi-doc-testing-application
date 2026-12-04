@@ -1,3 +1,4 @@
+@ANDROID @US_PROBD @Q4_2026
 Feature: Prevent reissue of blocked documents
   As a EUDI Wallet User
   I want revoked documents to be unavailable for manual or background reissuance so that the wallet cannot obtain a new copy of a document that the issuer has blocked.
