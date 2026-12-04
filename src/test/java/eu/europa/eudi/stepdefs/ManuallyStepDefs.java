@@ -13539,7 +13539,7 @@ public class ManuallyStepDefs {
         //manual
     }
 
-    @And("the following warning is displayed above the Share button {string}")
+    @And("the following warning is displayed above the Share button 'Warning: The identity of this relying party could not be verified. Review carefully before sharing your data.'")
     public void theFollowingWarningIsDisplayedAboveTheShareButtonWarningTheIdentityOfThisRelyingPartyCouldNotBeVerifiedReviewCarefullyBeforeSharingYourData() {
         //manual
     }
