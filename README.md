@@ -306,9 +306,9 @@ git config --system core.longpaths true
 
 This section documents the compatibility between test automation versions and EUDI Wallet application versions.
 
-| Branch Automation Testing                                                                                              | Android App Version | iOS App Version   | Release Date | Validated Device                                   |
-|------------------------------------------------------------------------------------------------------------------------|--------------|-------------------|--------------|----------------------------------------------------|
-| [milestone/2026.Q3](https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/tree/milestone/2026.Q3) | 2026.12.172  | 2026.12.221(iOS)  | 2026-12-04   | Samsung Galaxy S22 Ultra (12.0) / iPhone 15 (26.0) |
+| Branch Automation Testing                                                                                                   | Android App Version | iOS App Version | Release Date | Validated Device                                   |
+|-----------------------------------------------------------------------------------------------------------------------------|--------------|--------------|--------------|----------------------------------------------------|
+| [milestone/2026.Q4.2026](https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/tree/milestone/2026.Q3) | 2026.12.172  | 2026.12.221  | 2026-12-04   | Samsung Galaxy S22 Ultra (12.0) / iPhone 15 (26.0) |
 
 ## Contributing
 
