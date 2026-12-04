@@ -13539,7 +13539,7 @@ public class ManuallyStepDefs {
         //manual
     }
 
-    @And("the following warning is displayed above the Share button {string}")
+    @And("the following warning is displayed above the Share button 'Warning: The identity of this relying party could not be verified. Review carefully before sharing your data.'")
     public void theFollowingWarningIsDisplayedAboveTheShareButtonWarningTheIdentityOfThisRelyingPartyCouldNotBeVerifiedReviewCarefullyBeforeSharingYourData() {
         //manual
     }
@@ -13569,7 +13569,7 @@ public class ManuallyStepDefs {
         //manual
     }
 
-    @Then("the requester name is displayed as {string}")
+    @Then("the requester name is displayed as 'Verifier'")
     public void theRequesterNameIsDisplayedAsVerifier() {
         //manual
     }
@@ -13605,7 +13605,7 @@ public class ManuallyStepDefs {
     }
 
 
-    @And("the following warning is displayed above the Accept and Reject buttons {string}")
+    @And("the following warning is displayed above the Accept and Reject buttons 'Warning: The identity of this relying party could not be verified. Review carefully before sharing your data'")
     public void theFollowingWarningIsDisplayedAboveTheAcceptAndRejectButtonsWarningTheIdentityOfThisRelyingPartyCouldNotBeVerifiedReviewCarefullyBeforeSharingYourData() {
         //manual
     }
@@ -13817,6 +13817,36 @@ public class ManuallyStepDefs {
 
     @And("the reissue action is disabled in the document options menu")
     public void theReissueActionIsDisabledInTheDocumentOptionsMenu() {
+        //manual
+    }
+
+    @Given("relaxed trust policy is configured")
+    public void relaxedTrustPolicyIsConfigured() {
+        //manual
+    }
+
+    @And("Check Registration Certificates toggle is on")
+    public void checkRegistrationCertificatesToggleIsOn() {
+        //manual
+    }
+
+    @When("the user attemps to issue an attestation from the related issuer")
+    public void theUserAttempsToIssueAnAttestationFromTheRelatedIssuer() {
+        //manual
+    }
+
+    @And("Check Registration Certificates toggle is off")
+    public void checkRegistrationCertificatesToggleIsOff() {
+        //manual
+    }
+
+    @Then("credential issuance proceeds succesfully")
+    public void credentialIssuanceProceedsSuccesfully() {
+        //manual
+    }
+
+    @Then("the setting e.g. {string} is displayed")
+    public void theSettingEGAllowDocumentsRequestsFromAppsAndWebsitesDCAPIIsDisplayed() {
         //manual
     }
 }
