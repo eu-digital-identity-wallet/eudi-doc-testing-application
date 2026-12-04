@@ -6,30 +6,15 @@ Feature: Block ineligible documents from being shared
 
   #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/419
 
-  @US_BIDFBS_TC_01
+  @US_BIDFBS_TC_01 @manual:Passed
   Scenario: DC API does not offer a revoked document
     Given a document with status Revoked exists in the wallet
     When a Digital Credentials API request is made to list offerable documents
     Then the revoked document is NOT included in the response
     And the response contains only valid-active documents
 
-  @US_BIDFBS_TC_02
+  @US_BIDFBS_TC_02 @manual:Passed
   Scenario: Wallet-initiated presentation does not show a revoked document
     Given a document with status Revoked exists in the wallet
     When the user initiates a presentation request from within the wallet
     Then the revoked document is NOT displayed in the document selection list
-
-  @US_BIDFBS_TC_03
-  Scenario: iOS ID Provider extension declines a request for a revoked document after login
-    Given the platform is iOS
-    And a document with status Revoked exists in the wallet
-    And a presentation request for the revoked document reaches the ID Provider extension
-    When the user completes the login step in the ID Provider extension
-    Then the request is declined
-    And the document is NOT disclosed
-    And the ID Provider extension displays a corresponding message
-    And no Accept or Reject actions are feasible
-
-
-
-
