@@ -70,7 +70,7 @@ Feature: Protecting the portrait as biometric data
     And the user is not redirected to the PIN step
     And none of the selected document claims are transmitted to the relying party
 
-  @US_PTPABD_TC_07
+  @US_PTPABD_TC_07 @manual:Passed
   Scenario: Verify that portrait confirmation is not displayed after deselecting the portrait
     Given the wallet has received a presentation request
     And the request includes the configured portrait claim
