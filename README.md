@@ -180,7 +180,8 @@ ci.environment=locally
 ```
 **Android Configuration:**
 ```properties
-browserstack.android.appUrl=bs://************************************
+browserstack.android.appUrl.dev=bs://************************************
+browserstack.android.appUrl.prod=bs://************************************
 appium.android.deviceName=YourDeviceName
 appium.android.platformVersion=YourPlatformVersion
 appium.android.platformName=Android
@@ -188,11 +189,14 @@ appium.android.platformName=Android
 
 **iOS Configuration:**
 ```properties
-browserstack.ios.appUrl=bs://************************************
+browserstack.ios.appUrl.dev=bs://************************************
+browserstack.ios.appUrl.prod=bs://************************************
 appium.ios.deviceName=YourDeviceName
 appium.ios.platformVersion=YourPlatformVersion
 appium.ios.platformName=iOS
 ```
+
+The active build is chosen by `app.environment` (`dev` → `*.appUrl.dev`, `prod` → `*.appUrl.prod`, the Demo build). To keep the URLs up to date automatically, run `scripts/update-latest-browserstack-apps.py` (matches the latest Dev builds by custom_id and the latest Demo builds by file name `-Demo.apk` / `-Demo.ipa`).
 
 **Note**:
 
@@ -302,13 +306,22 @@ git config --system core.longpaths true
 
 This section documents the compatibility between test automation versions and EUDI Wallet application versions.
 
-| Branch Automation Testing                                                                                              | Android App Version | iOS App Version | Release Date | Validated Device                                   |
-|------------------------------------------------------------------------------------------------------------------------|---------------------|----------------|--------------|----------------------------------------------------|
-| [milestone/2026.Q3](https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/tree/milestone/2026.Q3) | 2026.10.43 Demo     | 2026.10.43 Demo | 2026-10-02    | Samsung Galaxy S22 Ultra (12.0) / iPhone 15 (26.0) |
+| Branch Automation Testing                                                                                                   | Android App Version | iOS App Version | Release Date | Validated Device                                   |
+|-----------------------------------------------------------------------------------------------------------------------------|--------------|--------------|--------------|----------------------------------------------------|
+| [milestone/2026.Q4.2026](https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/tree/milestone/2026.Q3) | 2026.12.172  | 2026.12.221  | 2026-12-04   | Samsung Galaxy S22 Ultra (12.0) / iPhone 15 (26.0) |
 
 ## Contributing
 
 Please refer to [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to contribute to this project.
+
+### Locator Best Practices (XPath → Native)
+
+When adding or refactoring mobile element locators, **always** follow the reusable skill:
+**[`skills/refactor-xpath-to-native/SKILL.md`](skills/refactor-xpath-to-native/SKILL.md)**
+
+It is a **general-purpose refactoring tool** (not tied to this project) that provides a step-by-step
+process to replace XPath locators with faster, more stable native Appium locators using the priority order:
+**Accessibility ID → Resource-ID → iOS Predicate / Class Chain → Android UiSelector → XPath (last resort).**
 
 ## License
 

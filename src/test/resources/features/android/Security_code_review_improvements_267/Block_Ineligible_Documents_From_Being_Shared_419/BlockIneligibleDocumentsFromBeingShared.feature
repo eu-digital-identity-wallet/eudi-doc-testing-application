@@ -1,0 +1,21 @@
+@ANDROID @US_BIDFBS @Q4_2026
+Feature: Block ineligible documents from being shared
+  As a EUDI Wallet User
+  I want revoked, suspended, and unrecognised documents to be excluded from sharing and Digital Credentials API requests
+  So that documents with an invalid or unknown status cannot be offered or disclosed
+
+  #https://github.com/eu-digital-identity-wallet/eudi-doc-testing-application/issues/419
+
+  @US_BIDFBS_TC_01 @manual:Passed
+  Scenario: DC API does not offer a revoked document
+    Given a document with status Revoked exists in the wallet
+    When a Digital Credentials API request is made to list offerable documents
+    Then the revoked document is NOT included in the response
+    And the response contains only valid-active documents
+
+  @US_BIDFBS_TC_02 @manual:Passed
+  Scenario: Wallet-initiated presentation does not show a revoked document
+    Given a document with status Revoked exists in the wallet
+    When the user initiates a presentation request from within the wallet
+    Then the revoked document is NOT displayed in the document selection list
+

@@ -5,7 +5,7 @@ import os
 import re
 import shutil
 
-RESULTS_DIR = "target/site/reports/EUDI_Wallet_Version_2026.10.43-Demo"
+RESULTS_DIR = "target/site/reports/EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android"
 BACKUP_DIR = "target/serenity-backup"
 
 PRIORITY = {

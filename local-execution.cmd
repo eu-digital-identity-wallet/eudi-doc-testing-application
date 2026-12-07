@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableDelayedExpansion
 
-set "RESULTS_DIR=target\site\reports\EUDI_Wallet_Version_2026.10.43-Demo"
+set "RESULTS_DIR=target\site\reports\EUDI_Wallet_Version_2026.12.221_iOS_2026.12.172_android"
 set "BACKUP_DIR=target\serenity-backup"
 
 echo ===============================
@@ -108,7 +108,7 @@ echo ==========================================
 echo Execution completed.
 echo.
 echo Report:
-echo target\site\reports\EUDI_Wallet_Version_2026.10.43-Demo\index.html
+echo target\site\reports\EUDI_Wallet_Version_22026.12.221_iOS_2026.12.172_android\index.html
 echo ==========================================
 
 pause

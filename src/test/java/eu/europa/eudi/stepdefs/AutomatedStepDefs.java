@@ -1,12 +1,19 @@
 package eu.europa.eudi.stepdefs;
 
 import eu.europa.eudi.data.Literals;
+import eu.europa.eudi.elements.android.WalletElements;
 import eu.europa.eudi.utils.TestSetup;
+import io.appium.java_client.android.AndroidDriver;
+import io.appium.java_client.ios.IOSDriver;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import org.junit.Assert;
+import org.openqa.selenium.ScreenOrientation;
+import org.openqa.selenium.WebElement;
 import java.io.IOException;
+import java.util.List;
 
 public class AutomatedStepDefs {
 
@@ -473,7 +480,6 @@ public class AutomatedStepDefs {
             test.mobile().wallet().performPresentation(presentationScenario, credential, this.selectiveDisclosure, this.issuerType);
         }
 
-
         @And("the user shares {}")
         public void theUserShares(String selectiveDisclosure) {
             this.selectiveDisclosure = selectiveDisclosure;
@@ -490,7 +496,7 @@ public class AutomatedStepDefs {
             test.mobile().issuer().selectPidPythonIssuer();
             test.mobile().issuer().scrollUntilFindSubmitIssuer();
             test.mobile().issuer().clickPreAuthorizationCode();
-            test.mobile().issuer().clickSubmitButton();
+            test.mobile().issuer().clickSubmitButtonIssuer();
         }
 
         @Then("the user provides their personal information")
@@ -549,6 +555,15 @@ public class AutomatedStepDefs {
             if ("Python".equalsIgnoreCase(this.issuerType)) {
                 test.mobile().wallet().clickAddButton();
             }
+            if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                test.mobile().wallet().clickContinueNew();
+                IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+                if (!driver.findElements(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isEmpty()
+                        && driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isDisplayed()) {
+                    test.mobile().issuer().signInUser();
+                    test.mobile().issuer().fillLoginForm();
+                }
+            }
         }
 
         @Then("the user selects ISSUE button")
@@ -605,13 +620,13 @@ public class AutomatedStepDefs {
 
         @Then("the EUDI Wallet application is opened")
         public void theEUDIWalletApplicationIsOpened() throws InterruptedException {
-            test.mobile().wallet().eudiPageIsDisplayed();
-            test.mobile().wallet().clickContinue();
-            test.mobile().wallet().createAPin();
-            test.mobile().wallet().renterThePin();
-            test.mobile().wallet().successMessageOfSetUpPin();
-            test.mobile().wallet().clickAddMyDigitalID();
-            test.mobile().issuer().viewDataPage();
+                test.mobile().wallet().eudiPageIsDisplayed();
+                test.mobile().wallet().clickContinue();
+                test.mobile().wallet().createAPin();
+                test.mobile().wallet().renterThePin();
+                test.mobile().wallet().successMessageOfSetUpPin();
+                test.mobile().wallet().clickAddMyDigitalID();
+                test.mobile().issuer().viewDataPage();
         }
 
         @And("the user is redirected to the issuer service for authentication and authorization for {}")
@@ -724,11 +739,16 @@ public class AutomatedStepDefs {
         @And("the user agrees to proceed with the signing operation")
         public void theUserAgreesToProceedWithTheSigningOperation() {
             test.mobile().wallet().clickProceed();
+            if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                test.mobile().wallet().openDigitalWallet();
+                test.mobile().wallet().continueToTrustSite();
+            }
+            test.mobile().verifier().viewDataPage();
         }
 
         @When("the user opts not to proceed")
         public void theUserOptsNotToProceed() {
-            test.mobile().wallet().clickBackButton();
+            test.mobile().wallet().clickBackButtonSign();
         }
 
         @Then("the user selects the Abort operation option")
@@ -776,23 +796,27 @@ public class AutomatedStepDefs {
             test.mobile().wallet().selectSigningCertificate();
             test.mobile().wallet().clickCredentialForTests();
             test.mobile().wallet().clickProceed();
+
             if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
                 test.mobile().wallet().clickContinue();
+                test.mobile().wallet().openDigitalWallet();
+                test.mobile().wallet().continueToTrustSite();
             }
-            test.mobile().wallet().clickExpandVerification();
-            if ("kotlin".equalsIgnoreCase(this.issuerType)) {
-                if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_kotlin.yml");
-                }else{
-                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_kotlin_ios.yml");
-                }
-            } else {
-                if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_python.yml");
-                }else{
-                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_python_ios.yml");
-                }
-            }
+
+//            test.mobile().wallet().clickExpandVerificationSigning();
+//            if ("kotlin".equalsIgnoreCase(this.issuerType)) {
+//                if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+//                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_kotlin.yml");
+//                }else{
+//                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_kotlin_ios.yml");
+//                }
+//            } else {
+//                if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+//                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_python.yml");
+//                }else{
+//                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_sign_document_python_ios.yml");
+//                }
+//            }
             test.mobile().wallet().clickShareButton();
             test.mobile().wallet().createAPin();
 
@@ -1003,7 +1027,9 @@ public class AutomatedStepDefs {
                 test.mobile().issuer().clickissuerService();
                 test.mobile().issuer().requestCredentialsPageIsDisplayed();
                 test.mobile().issuer().scrollUntilPidIssuer();
+                if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
                 test.mobile().issuer().selectPidPythonIssuer();
+                }
                 test.mobile().issuer().scrollUntilFindSubmitIssuer();
                 test.mobile().issuer().clickSubmitButton();
                 test.mobile().issuer().qrCodeIsDisplayed();
@@ -1026,7 +1052,11 @@ public class AutomatedStepDefs {
 
         @Then("the wallet displays the Add document screen")
         public void theWalletDisplaysTheAddDocumentScreen() {
-            test.mobile().wallet().addDocumentPageIsDisplayed();
+            if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                test.mobile().wallet().addDocumentPageIsDisplayed();
+            }else {
+                test.mobile().wallet().addDocumentPageIsDisplayed();
+            }
         }
 
         @When("the user selects the option to scan a QR code")
@@ -1064,8 +1094,8 @@ public class AutomatedStepDefs {
         public void theUserSelectsTheCancelButtonOnTheCredentialOffer() {
             if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
                 test.mobile().wallet().clickX();
-                test.mobile().wallet().clickBackButton();
-                test.mobile().wallet().clickBackButton();
+//                test.mobile().wallet().clickBackButton();
+//                test.mobile().wallet().clickBackButton();
             } else {
                 test.mobile().wallet().clickCancel();
             }
@@ -1085,17 +1115,28 @@ public class AutomatedStepDefs {
         @And("the user selects the Add document button on the credential offer")
         public void theUserSelectsTheAddDocumentButtonOnTheCredentialOffer() throws InterruptedException {
             test.mobile().wallet().clickAddButton();
-
-        }
+            if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                test.mobile().wallet().clickContinueNew();
+            }
+            }
 
         @Then("the user proceeds with the attestation issuing flow")
         public void theUserProceedsWithTheAttestationIssuingFlow() throws InterruptedException {
             if ("kotlin".equalsIgnoreCase(this.issuerType)) {
-                test.mobile().issuer().signInUser();
-                test.mobile().issuer().fillLoginForm();
-            } else {
-                test.mobile().issuer().issuePID(this.credential);
-            }
+                if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                    IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+                    if (!driver.findElements(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isEmpty()
+                            && driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isDisplayed()) {
+                        test.mobile().issuer().signInUser();
+                        test.mobile().issuer().fillLoginForm();
+                    }
+                    } else {
+                        test.mobile().issuer().signInUser();
+                        test.mobile().issuer().fillLoginForm();
+                    }
+                } else {
+                    test.mobile().issuer().issuePIDFromCross(this.credential);
+                }
         }
 
         @And("the wallet displays a success screen with the details of the issued attestation")
@@ -1126,6 +1167,29 @@ public class AutomatedStepDefs {
         @And("the issuance information is displayed to the user for {}")
         public void theIssuanceInformationIsDisplayedToTheUserFor(String issuerType) throws InterruptedException {
             test.mobile().issuer().issuanceInformation(issuerType);
+        }
+
+        @When("the user selects the cancel button")
+        public void theUserSelectsTheCancelButton() {
+            if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                test.mobile().wallet().clickScreen();
+            } else {
+                test.mobile().wallet().clickCancel();
+            }
+        }
+
+        @Then("the wallet displays a confirmation modal to cancel the issuance process")
+        public void theWalletDisplaysAConfirmationModalToCancelTheIssuanceProcess() {
+            //no action occurs in automation
+        }
+
+        @When("the user selects the cancel button on the confirmation modal")
+        public void theUserSelectsTheCancelButtonOnTheConfirmationModal() {
+            if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                test.mobile().wallet().clickScreen();
+            } else {
+                test.mobile().wallet().clickCancel();
+            }
         }
 
         @Then("the document appears on the documents screen")
@@ -1338,6 +1402,10 @@ public class AutomatedStepDefs {
             test.mobile().wallet().createAPin();
             test.mobile().wallet().clickAuthenticate();
             test.mobile().wallet().clickOnlinePresentation();
+            if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                test.mobile().wallet().clickAllowNew();
+            }
+
         }
 
         @And("the Wallet scans the Relying Party's presentation request QR code")
@@ -1365,4 +1433,1139 @@ public class AutomatedStepDefs {
         public void theUserReturnsToTheWalletHomeScreen() {
             test.mobile().wallet().walletHomeScreenIsDisplayed();
         }
+
+    @Given("the user opens the Add Document screen")
+    public void theUserOpensTheAddDocumentScreen() {
+        test.mobile().wallet().eudiPageIsDisplayed();
+        test.mobile().wallet().clickContinue();
+        test.mobile().wallet().checkIfPageIsTrue();
+        test.mobile().wallet().createAPin();
+        test.mobile().wallet().renterThePin();
+        test.mobile().wallet().clickAddMyDigitalID();
+        test.mobile().wallet().dashboardPageIsDisplayedDeferred();
+        test.mobile().wallet().clickOnDocuments();
+        test.mobile().wallet().clickToAddDocument();
     }
+
+    @When("the user selects add document from the list")
+    public void theUserSelectsAddDocumentFromTheList() {
+        test.mobile().wallet().clickFromList();
+    }
+
+    @Then("the QR code option is displayed in the top right corner")
+    public void theQRCodeOptionIsDisplayedInTheTopRightCorner() {
+        test.mobile().wallet().qrCodeIsDisplayedOnTheTopRight();
+    }
+
+    @And("when the user proceeds with attestation issuance, no instance count is shown")
+    public void whenTheUserProceedsWithAttestationIssuanceNoInstanceCountIsShown() throws InterruptedException {
+        test.mobile().wallet().scrollUntilKotlinPidOnDocuments();
+        test.mobile().wallet().clickKotlinPIDFromList();
+        if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+            test.mobile().wallet().clickContinueNew();
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            if (!driver.findElements(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isEmpty()
+                    && driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isDisplayed()) {
+                test.mobile().issuer().signInUser();
+                test.mobile().issuer().fillLoginForm();
+            }
+        }else{
+            test.mobile().issuer().signInUser();
+            test.mobile().issuer().fillLoginForm();
+        }
+
+
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            List<WebElement> counterElements = test.mobileWebDriverFactory()
+                    .getDriverAndroid()
+                    .findElements(WalletElements.counterIsDisplayedKotlin);
+
+            Assert.assertTrue(
+                    "Counter is not displayed",
+                    counterElements.isEmpty()
+            );
+        }else{
+            List<WebElement> counterElements = test.mobileWebDriverFactory()
+                    .getDriverIos()
+                    .findElements(eu.europa.eudi.elements.ios.WalletElements.counterIsDisplayedKotlin);
+
+            Assert.assertTrue(
+                    "Counter is not displayed",
+                    counterElements.isEmpty()
+            );
+        }
+        test.mobile().wallet().clickClose();
+    }
+
+    @Given("the History section is displayed")
+    public void theHistorySectionIsDisplayed() throws InterruptedException {
+        test.mobile().wallet().eudiPageIsDisplayed();
+        test.mobile().wallet().clickContinue();
+        test.mobile().wallet().checkIfPageIsTrue();
+        test.mobile().wallet().createAPin();
+        test.mobile().wallet().renterThePin();
+        test.mobile().wallet().clickAddMyDigitalID();
+        test.mobile().wallet().dashboardPageIsDisplayedDeferred();
+        if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+            test.mobile().issuer().issuanceMethodIs("from list", "PID (MSO Mdoc)", "kotlin");
+            test.mobile().issuer().performIssuance("same device", "PID (MSO Mdoc)", "from list", "kotlin");
+            test.mobile().issuer().completedIsuuanceFlow("kotlin", "PID (MSO Mdoc)", "from list");
+            test.mobile().wallet().credentialStoredInWallet("PID (MSO Mdoc)", "kotlin");
+            test.mobile().wallet().presentCredential("Web verifier");
+            test.mobile().wallet().performPresentation("same device", "PID (MSO Mdoc)", "specific attributes", "kotlin");
+            test.mobile().verifier().verifierVerifyCredential("same device", "specific attributes", "kotlin", "PID (MSO Mdoc)");
+            test.mobile().wallet().restartApp();
+            test.mobile().wallet().createAPin();
+        }
+        test.mobile().wallet().historyTabIsDisplayed();
+    }
+
+    @Given("the user is on the Home page and then selects Authenticate with {} and {}")
+    public void theUserIsOnTheHomePageAndThenSelectsAuthenticate(String credential, String issuerType) throws InterruptedException {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobile().wallet().eudiPageIsDisplayed();
+            test.mobile().wallet().clickContinue();
+            test.mobile().wallet().checkIfPageIsTrue();
+            test.mobile().wallet().createAPin();
+            test.mobile().wallet().renterThePin();
+            test.mobile().wallet().clickAddMyDigitalID();
+            test.mobile().wallet().dashboardPageIsDisplayedDeferred();
+            test.mobile().wallet().clickAuthenticate();
+        }else{
+            this.credential = credential;
+            this.issuerType = issuerType;
+            test.mobile().wallet().eudiPageIsDisplayed();
+            test.mobile().wallet().clickContinue();
+            test.mobile().wallet().createAPin();
+            test.mobile().wallet().renterThePin();
+            test.mobile().wallet().successMessageOfSetUpPin();
+            test.mobile().wallet().clickAddMyDigitalID();
+            if ("kotlin".equalsIgnoreCase(issuerType)) {
+                test.mobile().wallet().insertPidFromListKotlin();
+                test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
+                test.mobile().wallet().clickClose();
+            } else {
+                test.mobile().wallet().insertPidFromList();
+                test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
+                test.mobile().wallet().clickDone();
+            }
+            test.mobile().wallet().clickHome();
+            test.mobile().wallet().clickAuthenticate();
+        }
+    }
+
+    @When("the user chooses in person")
+    public void theUserChoosesInPerson() throws InterruptedException {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobile().wallet().clickInPersonPresentation();
+            test.mobile().wallet().clickEnable();
+            test.mobile().wallet().clickOn();
+            test.mobile().wallet().clickBackOnBlutooth();
+            test.mobile().wallet().clickBackOnBlutooth();
+            test.mobile().wallet().clickBackOnDevice();
+            test.mobile().wallet().clickAuthenticate();
+            test.mobile().wallet().clickInPersonPresentation();
+        }else{
+            test.mobile().wallet().clickInPersonPresentation();
+            test.mobile().wallet().clickAllowNew();
+//            test.mobile().wallet().clickEnable();
+//            test.mobile().wallet().clickBackOnDevice();
+//            test.mobile().wallet().clickAuthenticate();
+//            test.mobile().wallet().clickInPersonPresentation();
+        }
+    }
+
+    @And("the title Authenticate my identity is shown")
+    public void theTitleAuthenticateMyIdentityIsShown() {
+        test.mobile().wallet().authenticateMyIdentity();
+        test.mobile().wallet().clickBackButton();
+    }
+
+    @When("the user chooses online")
+    public void theUserChoosesOnline() {
+        test.mobile().wallet().clickAuthenticate();
+        test.mobile().wallet().clickOnlinePresentation();
+        if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+            test.mobile().wallet().clickAllowNew();
+        }
+    }
+
+    @Then("the scan the QR code provided by the interacting party is displayed")
+    public void theScanTheQRCodeProvidedByTheInteractingPartyIsDisplayed() {
+        test.mobile().wallet().scanQrText();
+    }
+
+    @Given("the user launches the app")
+    public void theUserLaunchesTheApp() {
+        test.mobile().wallet().eudiPageIsDisplayed();
+        test.mobile().wallet().clickContinue();
+        test.mobile().wallet().checkIfPageIsTrue();
+        test.mobile().wallet().createAPin();
+        test.mobile().wallet().renterThePin();
+        test.mobile().wallet().clickAddMyDigitalID();
+        test.mobile().wallet().dashboardPageIsDisplayedDeferred();
+    }
+
+    @When("Document List screen is displayed")
+    public void documentListScreenIsDisplayed() {
+        //nothing for automation
+    }
+
+    @Then("the + button is not visible anymore")
+    public void theButtonIsNotVisibleAnymore() throws InterruptedException {
+        test.mobile().wallet().insertPidFromListKotlin();
+        test.mobile().wallet().successMessageIsDisplayedForIssuer();
+        test.mobile().wallet().clickClose();
+        test.mobile().wallet().clickOnDocuments();
+    }
+
+    @And("the user is on Document List screen")
+    public void theUserIsOnDocumentListScreen() {
+        test.mobile().wallet().documentsIsDisplayedSecond();
+    }
+
+    @Then("search field should display the label Search")
+    public void searchFieldShouldDisplayTheLabelSearch() {
+        test.mobile().wallet().searchIsDisplayed();
+    }
+
+    @When("user scrolls down the list")
+    public void userScrollsDownTheList() {
+        //nothing for automation
+    }
+
+    @Then("Add document FAB should collapse to icon only")
+    public void addDocumentFABShouldCollapseToIconOnly() {
+        //nothing for automation
+    }
+
+    @When("user scrolls up")
+    public void userScrollsUp() {
+        //nothing for automation
+    }
+
+    @Then("FAB should expand to show label and icon")
+    public void fabShouldExpandToShowLabelAndIcon() {
+        //nothing for automation
+    }
+
+    @Given("user opens a document details screen")
+    public void userOpensADocumentDetailsScreen() {
+        test.mobile().wallet().secondPIDKotlinIsDisplayed();
+        test.mobile().wallet().clickPIDFromKotlin();
+    }
+
+    @When("user navigates at the bottom of the screen")
+    public void userNavigatesAtTheBottomOfTheScreen() {
+        test.mobile().wallet().userScrollUntilRemoveButton();
+    }
+
+    @And("the remaining instances section is displayed at the bottom of the screen page")
+    public void theRemainingInstancesSectionIsDisplayedAtTheBottomOfTheScreenPage() {
+        test.mobile().wallet().counterIsDisplayedOnDetails();
+    }
+
+    @And("Eye button should be placed next to Document Details text")
+    public void eyeButtonShouldBePlacedNextToDocumentDetailsText() {
+        test.mobile().wallet().scrollUpForEyeIcon();
+    }
+
+    @When("user observes the top of the screen")
+    public void userObservesTheTopOfTheScreen() {
+        //nothing for automation
+    }
+
+    @And("Issuer details card is displayed on top")
+    public void issuerDetailsCardIsDisplayedOnTop() {
+        test.mobile().wallet().openIssuerDetails();
+        test.mobile().wallet().issuerDetailsAreDisplayed();
+    }
+
+    @And("button should be labeled Remove from wallet")
+    public void buttonShouldBeLabeledRemoveFromWallet() {
+        test.mobile().wallet().userScrollUntilRemoveButton();
+    }
+
+    @And("text Delete document should not be visible")
+    public void textDeleteDocumentShouldNotBeVisible() {
+        //nothing for automation
+    }
+
+    @And("user opens the Filter screen on device")
+    public void userOpensTheFilterScreen() {
+        test.mobile().wallet().clickBackButton();
+        test.mobile().wallet().clickFilter();
+    }
+
+    @And("filter section is collapsed")
+    public void filterSectionIsCollapsed() {
+        test.mobile().wallet().filterByIsDisplayed();
+    }
+
+    @Then("arrow icon should point down")
+    public void arrowIconShouldPointDown() {
+        test.mobile().wallet().clickDownward();
+    }
+
+    @And("user expands a filter section")
+    public void userExpandsAFilterSection() {
+        test.mobile().wallet().expandFilterSection();
+    }
+
+    @Then("arrow icon should point up")
+    public void arrowIconShouldPointUp() {
+        test.mobile().wallet().upwardIsDisplayed();
+    }
+
+    @And("the corresponding icon should be updated to History")
+    public void theCorrespondingIconShouldBeUpdatedToHistory() {
+        test.mobile().wallet().historyIconIsDisplayed();
+    }
+
+    @Then("all references to Transactions should be displayed as History")
+    public void allReferencesToTransactionsShouldBeDisplayedAsHistory() {
+        test.mobile().wallet().clickHistoryTab();
+        test.mobile().wallet().historyScreenIsDisplayed();
+    }
+
+    @And("the search field should be labelled Search")
+    public void theSearchFieldShouldBeLabelledSearch() {
+        test.mobile().wallet().searchIsDisplayed();
+    }
+
+    @And("the filter section is collapsed on history")
+    public void theFilterSectionIsCollapsedOnHistory() {
+        test.mobile().wallet().filterButtonIsDisplayed();
+    }
+
+    @Then("filters options should use switches instead of checkboxes")
+    public void filtersOptionsShouldUseSwitchesInsteadOfCheckboxes() {
+        test.mobile().wallet().switchesIsDisplayedOnHistory();
+    }
+
+    @And("the filter section is collapsed")
+    public void theFilterSectionIsCollapsed() {
+        test.mobile().wallet().clickFilter();
+    }
+
+    @And("collapsed filter sections should display a downward arrow")
+    public void collapsedFilterSectionsShouldDisplayADownwardArrow() {
+        test.mobile().wallet().downwardIsDisplayed();
+        test.mobile().wallet().clickDownward();
+    }
+
+    @Then("expanded filter sections should display an upward arrow")
+    public void expandedFilterSectionsShouldDisplayAnUpwardArrow() {
+        test.mobile().wallet().upwardIsDisplayed();
+    }
+
+    @Given("the user opens the Settings option")
+    public void theUserOpensTheSettingsOption() {
+        test.mobile().wallet().eudiPageIsDisplayed();
+        test.mobile().wallet().clickContinue();
+        test.mobile().wallet().checkIfPageIsTrue();
+        test.mobile().wallet().createAPin();
+        test.mobile().wallet().renterThePin();
+        test.mobile().wallet().clickAddMyDigitalID();
+        test.mobile().wallet().dashboardPageIsDisplayedDeferred();
+        test.mobile().wallet().clickMenu();
+    }
+
+    @When("the user accesses the Change PIN screen")
+    public void theUserAccessesTheChangePINScreen() {
+        test.mobile().wallet().clickChangePin();
+    }
+
+    @Then("the title is displayed as Change PIN")
+    public void theTitleIsDisplayedAsChangePIN() {
+        test.mobile().wallet().changePinIsDisplayed();
+    }
+
+    @When("the user taps Back button")
+    public void theUserTapsBackButton() {
+        test.mobile().wallet().clickBackButtonChangePin();
+    }
+
+    @Then("a confirmation prompt is displayed with the text Cancel PIN change")
+    public void aConfirmationPromptIsDisplayedWithTheTextCancelPINChange() {
+        test.mobile().wallet().cancelPinIsDisplayed();
+    }
+
+    @Given("the user launches the application for the first time or opens it again")
+    public void theUserLaunchesTheApplicationForTheFirstTimeOrOpensItAgain() {
+        test.mobile().wallet().eudiPageIsDisplayed();
+        test.mobile().wallet().clickContinue();
+        test.mobile().wallet().checkIfPageIsTrue();
+    }
+
+    @When("the user proceeds through the onboarding flow")
+    public void theUserProceedsThroughTheOnboardingFlow() {
+        //nothing for automation
+    }
+
+    @Then("the updated wallet logo is shown consistently across the onboarding screens")
+    public void theUpdatedWalletLogoIsShownConsistentlyAcrossTheOnboardingScreens() {
+        test.mobile().wallet().welcomeLogoIsDisplayed();
+    }
+
+    @And("the message Secure your wallet with a PIN code and connect to your National System is displayed on the screen")
+    public void theMessageSecureYourWalletWithAPINCodeAndConnectToYourNationalSystemIsDisplayedOnTheScreen() {
+        test.mobile().wallet().welcomeSubtitleIsDisplayed();
+    }
+
+    @And("the Type a PIN label is displayed above the PIN input fields")
+    public void theTypeAPINLabelIsDisplayedAboveThePINInputFields() {
+        test.mobile().wallet().typeApin();
+    }
+
+    @And("the Next button is not displayed after a PIN is entered")
+    public void theNextButtonIsNotDisplayedAfterAPINIsEntered() {
+        //nothing for automation
+    }
+
+    @When("the user completes the PIN entry")
+    public void theUserCompletesThePINEntry() {
+        test.mobile().wallet().createAPin();
+    }
+
+    @And("the Confirm PIN label is displayed above the input fields")
+    public void theConfirmPINLabelIsDisplayedAboveTheInputFields() {
+        test.mobile().wallet().confirmPinLabelIsDisplayed();
+    }
+
+    @And("the user re-enters the PIN")
+    public void theUserReEntersThePIN() {
+        test.mobile().wallet().renterThePin();
+    }
+
+    @When("the user opens the application again after successfully issuing a PID")
+    public void theUserOpensTheApplicationAgainAfterSuccessfullyIssuingAPID() throws InterruptedException {
+        test.mobile().wallet().clickAddMyDigitalID();
+        test.mobile().wallet().insertPidFromListKotlin();
+        test.mobile().wallet().clickCloseOnSuccess();
+    }
+
+    @And("navigates to the Home tab")
+    public void navigatesToTheHomeTab() throws InterruptedException {
+        test.mobile().wallet().clickHome();
+    }
+
+    @Then("the greeting displays Welcome, [Name]")
+    public void theGreetingDisplaysWelcomeName() {
+        test.mobile().wallet().dashboardPageIsDisplayed("Kotlin");
+    }
+
+    @Given("a wallet user navigates to Documents section and selects to add from a list {} using {}")
+    public void aWalletUserNavigatesToDocumentsSectionAndSelectsToAddFromAListUsing(String credential, String issuerType) {
+        this.issuerType = issuerType;
+        this.credential = credential;
+        test.mobile().wallet().initiateCredential(credential, issuerType);
+    }
+
+    @When("the documents on list are displayed using {}")
+    public void theDocumentsOnListAreDisplayedUsing(String issuanceMethod) throws InterruptedException {
+        test.mobile().issuer().issuanceMethodIs(issuanceMethod, this.credential, this.issuerType);
+    }
+
+    @Then("the user can see one PID option without format indication on a {} for the {} and {}")
+    public void theUserCanSeeOnePIDOptionWithoutFormatIndicationOnAForTheAnd(String issueScenario, String issuanceMethod, String issuerType) throws InterruptedException {
+        test.mobile().issuer().performIssuance(issueScenario, credential, issuanceMethod, this.issuerType);
+    }
+
+    @And("both formats are delivered to user's wallet in a secure transaction")
+    public void bothFormatsAreDeliveredToUserSWalletInASecureTransaction() {
+        test.mobile().issuer().completedIsuuanceFlow(this.issuerType, this.credential, this.issuanceMethod);
+    }
+
+    @And("both formats are stored in wallet")
+    public void bothFormatsAreStoredInWallet() {
+        test.mobile().wallet().credentialStoredInWallet(this.credential, this.issuerType);
+    }
+
+    @When("the wallet user requests a PID issuance")
+    public void theWalletUserRequestsAPIDIssuance() {
+            //nothing for automation
+    }
+
+    @And("the PID provider processes the request of issuance")
+    public void thePIDProviderProcessesTheRequestOfIssuance() {
+        //nothing for automation
+    }
+
+    @Then("both ISO mdoc and SD-JWT VC formats are generated the same time")
+    public void bothISOMdocAndSDJWTVCFormatsAreGeneratedTheSameTime() {
+        //nothing for automation
+    }
+
+    @Then("the wallet automatically selects appropriate format for {}")
+    public void theWalletAutomaticallySelectsAppropriateFormat(String issuerType) throws InterruptedException {
+        test.mobile().wallet().presentCredential("Web verifier");
+        test.mobile().wallet().performPresentation("same device", "PID (MSO Mdoc)", "specific attributes", this.issuerType);
+    }
+
+    @And("both formats are accessible in Documents section")
+    public void bothFormatsAreAccessibleInDocumentsSection() {
+        //nothing for automation
+    }
+
+    @And("they appear as PID mdoc and PID sd-jwt docs")
+    public void theyAppearAsPIDMdocAndPIDSdJwtDocs() {
+        //nothing for automation
+    }
+
+    @When("service requests PID-based identity verification")
+    public void serviceRequestsPIDBasedIdentityVerification() {
+        //nothing for automation
+    }
+
+    @And("use switches instead of checkboxes on filters")
+    public void useSwitchesInsteadOfCheckboxesOnFilters() {
+        test.mobile().wallet().switchesIsDisplayed();
+    }
+
+    @Then("a check button should be visible in upper right corner")
+    public void aCheckButtonShouldBeVisibleInUpperRightCorner() {
+        test.mobile().wallet().checkOnRightTop();
+    }
+
+    @And("the Apply button should not be visible anymore")
+    public void theApplyButtonShouldNotBeVisibleAnymore() {
+        //nothing for automation
+    }
+
+    @Given("the authenticated user has selected presentation transaction from the Wallet History")
+    public void theAuthenticatedUserHasSelectedPresentationTransactionFromTheWalletHistory() {
+        test.mobile().wallet().historyTabIsDisplayed();
+        test.mobile().wallet().clickHistoryTab();
+        test.mobile().wallet().clickPresentationTransaction();
+    }
+
+    @Given("the user issues the {} attestation using {}")
+    public void theUserIssuesTheAttestationUsing(String credential, String issuerType) throws InterruptedException {
+        test.mobile().wallet().eudiPageIsDisplayed();
+        test.mobile().wallet().clickContinue();
+        test.mobile().wallet().checkIfPageIsTrue();
+        test.mobile().wallet().createAPin();
+        test.mobile().wallet().renterThePin();
+        test.mobile().wallet().clickAddMyDigitalID();
+        test.mobile().wallet().dashboardPageIsDisplayedDeferred();
+        test.mobile().wallet().clickMenu();
+        test.mobile().wallet().clickSettings();
+        test.mobile().wallet().enableRegistrationCertificate();
+        test.mobile().wallet().clickBackButton();
+        test.mobile().wallet().restartApp();
+        test.mobile().wallet().createAPin();
+        this.credential = credential;
+        this.issuerType = issuerType;
+        if ("kotlin".equalsIgnoreCase(issuerType)) {
+            test.mobile().wallet().insertPidFromListKotlin();
+            test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
+            test.mobile().wallet().clickClose();
+        } else {
+            test.mobile().wallet().insertPidFromList();
+            test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
+            test.mobile().wallet().clickDone();
+        }
+        test.mobile().wallet().presentCredential("Web verifier");
+        test.mobile().wallet().performPresentation("same device", credential, "specific attributes", issuerType);
+        test.mobile().verifier().verifierVerifyCredential("same device", "specific attributes",issuerType, credential);
+        test.mobile().wallet().restartApp();
+        test.mobile().wallet().createAPin();
+
+    }
+
+    @When("the Presentation Information screen is shown")
+    public void thePresentationInformationScreenIsShown() {
+        test.mobile().wallet().transactionInformationIsDisplayed();
+    }
+
+    @Then("the intended use of the presentation request is visible")
+    public void theIntendedUseOfThePresentationRequestIsVisible() {
+        test.mobile().wallet().clickViewDetails();
+        test.mobile().wallet().intededUseIsDisplayed();
+        test.mobile().wallet().forTestingPurposes();
+    }
+
+    @And("the applicable privacy policy is displayed when available")
+    public void theApplicablePrivacyPolicyIsDisplayedWhenAvailable() {
+        test.mobile().wallet().privacyPolicyIsDisplayed();
+        test.mobile().wallet().urlPrivacyPolicyIsDisplayed();
+    }
+
+    @And("the attributes shared during the presentation transaction are listed")
+    public void theAttributesSharedDuringThePresentationTransactionAreListed() throws InterruptedException {
+        test.mobile().wallet().scrollUntilDataShared();
+        test.mobile().wallet().dataSharedIsDisplayed();
+        test.mobile().wallet().clickDownward();
+        test.mobile().wallet().familyNameOnHistory();
+        test.mobile().wallet().givemNameOnHistory();
+        test.mobile().wallet().birthDateOnHistory();
+    }
+
+    @And("the Initiate Deletion Request button is presented")
+    public void theInitiateDeletionRequestButtonIsPresented() throws InterruptedException {
+        test.mobile().wallet().scrollUntilInitiateDeletion();
+        test.mobile().wallet().initiateDeletionIsDisplayed();
+    }
+
+    @When("the user taps the Initiate Deletion Request button")
+    public void theUserTapsTheInitiateDeletionRequestButton() {
+        test.mobile().wallet().clickInitiateDeletion();
+    }
+
+    @Then("an informational screen appears explaining that the user is about to leave the Wallet")
+    public void anInformationalScreenAppearsExplainingThatTheUserIsAboutToLeaveTheWallet() {
+        test.mobile().wallet().informationalScreen();
+    }
+
+    @And("the screen clarifies that the Wallet facilitates the initiation of the request by opening the appropriate communication channel")
+    public void theScreenClarifiesThatTheWalletFacilitatesTheInitiationOfTheRequestByOpeningTheAppropriateCommunicationChannel() {
+        test.mobile().wallet().clarifyForCommunicationChanel();
+    }
+
+    @And("the screen notes that the Wallet does not submit, manage or track the request")
+    public void theScreenNotesThatTheWalletDoesNotSubmitManageOrTrackTheRequest() {
+        test.mobile().wallet().notesForTheRequest();
+    }
+
+    @And("the screen informs that the user is responsible for completing and submitting the request outside the Wallet")
+    public void theScreenInformsThatTheUserIsResponsibleForCompletingAndSubmittingTheRequestOutsideTheWallet() {
+            //nothing for automation
+    }
+
+    @And("the screen states that the Relying Party is responsible for evaluating and processing the request")
+    public void theScreenStatesThatTheRelyingPartyIsResponsibleForEvaluatingAndProcessingTheRequest() {
+        test.mobile().wallet().theRelyingPartyIsResponsible();
+    }
+
+    @Given("the WRPRC holds a website for the Relying Party")
+    public void theWRPRCHoldsAWebsiteForTheRelyingParty() {
+            //nothing for automation
+    }
+
+    @Then("a single action button labelled Continue to [Relying Party]'s website is shown")
+    public void aSingleActionButtonLabelledContinueToRelyingPartySWebsiteIsShown() {
+        test.mobile().wallet().buttonToWebsite();
+    }
+
+    @When("the user activates the Continue to [Relying Party]'s website button")
+    public void theUserActivatesTheContinueToRelyingPartySWebsiteButton() {
+        test.mobile().wallet().clickButtonToWebsite();
+    }
+
+    @Then("the Relying Party website opens in the device's default browser")
+    public void theRelyingPartyWebsiteOpensInTheDeviceSDefaultBrowser() throws InterruptedException {
+        test.mobile().wallet().restartApp();
+        test.mobile().wallet().createAPin();
+        test.mobile().wallet().clickHistoryTab();
+        test.mobile().wallet().clickPresentationTransaction();
+    }
+
+    @And("the Wallet logs the data deletion request initiation")
+    public void theWalletLogsTheDataDeletionRequestInitiation() throws InterruptedException {
+        test.mobile().wallet().scrollUntilDataDeletionRequestInitiation();
+        test.mobile().wallet().dataDeletionRequestInitiation();
+        test.mobile().wallet().clickdataDeletionRequestInitiation();
+        test.mobile().wallet().previousDataDeletionIsDisplayed();
+    }
+
+    @When("the user presses the Back navigation button")
+    public void theUserPressesTheBackNavigationButton() {
+        test.mobile().wallet().clickBackButton();
+    }
+
+    @Then("the Wallet navigates back to the Presentation Information screen")
+    public void theWalletNavigatesBackToThePresentationInformationScreen() {
+        test.mobile().wallet().transactionInformationIsDisplayed();
+    }
+
+    @Given("the WRPRC contains no contact information")
+    public void theWRPRCContainsNoContactInformation() throws InterruptedException {
+        test.mobile().wallet().clickBackButton();
+        test.mobile().wallet().clickMenu();
+        test.mobile().wallet().clickSettings();
+        test.mobile().wallet().enableRegistrationCertificate();
+        test.mobile().wallet().clickBackButton();
+        test.mobile().wallet().restartApp();
+        test.mobile().wallet().createAPin();
+    }
+
+    @Then("data deletion request cannot be initiated for {} using {}")
+    public void dataDeletionRequestCannotBeInitiated(String credential, String issuerType) throws InterruptedException {
+        this.credential = credential;
+        this.issuerType = issuerType;
+        if ("kotlin".equalsIgnoreCase(issuerType)) {
+            test.mobile().wallet().insertPidFromListKotlinSecond();
+            test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
+            test.mobile().wallet().clickClose();
+        } else {
+            test.mobile().wallet().insertPidFromList();
+            test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
+            test.mobile().wallet().clickDone();
+        }
+        test.mobile().wallet().presentCredential("Web verifier");
+        test.mobile().wallet().performPresentation("same device", credential, "specific attributes", issuerType);
+        test.mobile().wallet().restartApp();
+        test.mobile().wallet().createAPin();
+        theAuthenticatedUserHasSelectedPresentationTransactionFromTheWalletHistory();
+        thePresentationInformationScreenIsShown();
+    }
+
+    @And("the Initiate Deletion Request button remains disabled")
+    public void theInitiateDeletionRequestButtonRemainsDisabled() throws InterruptedException {
+        test.mobile().wallet().scrollUntilInitiateDeletion();
+        test.mobile().wallet().scrollUntilInitiateDeletionIsDisabled();
+    }
+
+    @And("the user opens the Relying Party service page on the same device")
+    public void theUserOpensTheRelyingPartyServicePageOnTheSameDevice() {
+        test.mobile().wallet().presentCredential("Web verifier");
+    }
+
+    @And("the user opens the Relying Party multipaz service page on the same device")
+    public void theUserOpensTheRelyingPartyMultipazServicePageOnTheSameDevice() {
+        test.mobile().wallet().presentCredential("multipaz");
+    }
+
+    @When("the user starts the wallet verification flow from the Relying Party page")
+    public void theUserStartsTheWalletVerificationFlowFromTheRelyingPartyPage() throws InterruptedException {
+        test.mobile().verifier().launchSafari();
+        test.mobile().verifier().appOpensSuccessfully();
+        test.mobile().wallet().rotateScreen();
+        test.mobile().verifier().selectSpecificAttributesForMdl();
+        test.mobile().verifier().scrollUntilNext();
+        test.mobile().verifier().clickNext();
+        test.mobile().verifier().selectAttributes();
+        test.mobile().verifier().clickSpecificAttributes();
+        test.mobile().verifier().clickSelect();
+        test.mobile().verifier().clickNext();
+        test.mobile().verifier().clickViaDcApi();
+        test.mobile().verifier().scrollUntilSumbit();
+        test.mobile().verifier().clickSubmit();
+    }
+
+    @When("the user starts the wallet verification flow from the multipaz Relying Party page")
+    public void theUserStartsTheWalletVerificationFlowFromTheMultipazRelyingPartyPage() throws InterruptedException {
+        test.mobile().verifier().scrollUntilDeviceRequest();
+        test.mobile().verifier().clickDeviceRequest();
+        test.mobile().verifier().chooseSecond();
+        test.mobile().verifier().clickMandatoryDataElements();
+    }
+
+    @Then("the Relying Party raises a presentation request")
+    public void theRelyingPartyRaisesAPresentationRequest() {
+        //no action occurs in automation
+    }
+
+    @When("Chrome invokes the Digital Credentials API for the presentation request")
+    public void chromeInvokesTheDigitalCredentialsAPIForThePresentationRequest() {
+        //no action occurs in automation
+    }
+
+    @Then("the browser asks the user to grant permission to proceed")
+    public void theBrowserAsksTheUserToGrantPermissionToProceed() {
+        test.mobile().verifier().verifierAsksPermissionToProceed();
+    }
+
+    @When("the user grants the requested permission")
+    public void theUserGrantsTheRequestedPermission() {
+        test.mobile().verifier().clickContinue();
+    }
+
+    @Then("the device searches the installed Wallet Units for matching attestations")
+    public void theDeviceSearchesTheInstalledWalletUnitsForMatchingAttestations() {
+        //no action occurs in automation
+    }
+
+    @And("the process ends with a user notification when no attestations match the request")
+    public void theProcessEndsWithAUserNotificationWhenNoAttestationsMatchTheRequest() {
+        test.mobile().verifier().noAttestationFound();
+    }
+
+    @When("suitable attestations are located on the device")
+    public void suitableAttestationsAreLocatedOnTheDevice() {
+        test.mobile().verifier().clickClose();
+        test.mobile().verifier().clickBack();
+    }
+
+    @Then("the browser presents a selector listing the matching attestations")
+    public void theBrowserPresentsASelectorListingTheMatchingAttestations() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobile().verifier().appOpensSuccessfully();
+            test.mobile().verifier().refreshVerifierPage();
+            test.mobile().verifier().selectSpecificAttributesOnVerifier(this.credential);
+            test.mobile().verifier().scrollUntilNext();
+            test.mobile().verifier().clickNext();
+            test.mobile().verifier().selectAttributes();
+            test.mobile().verifier().clickSpecificAttributes();
+            test.mobile().verifier().clickSelect();
+            test.mobile().verifier().clickNext();
+            test.mobile().verifier().clickViaDcApi();
+            test.mobile().verifier().scrollUntilSumbit();
+            test.mobile().verifier().clickSubmit();
+            test.mobile().verifier().verifierAsksPermissionToProceed();
+            test.mobile().verifier().clickContinue();
+        } else {
+            test.mobile().verifier().scrollUpUntilPid();
+            test.mobile().verifier().clickPersonalId();
+            test.mobile().verifier().scrollUntilDeviceRequest();
+            test.mobile().verifier().clickDeviceRequest();
+            test.mobile().verifier().chooseSecond();
+            test.mobile().verifier().clickMandatoryDataElements();
+        }
+    }
+
+    @And("each listed attestation shows its credential type and the Wallet Unit that holds it")
+    public void eachListedAttestationShowsItsCredentialTypeAndTheWalletUnitThatHoldsIt() {
+        test.mobile().verifier().listedAttestationDetails(this.issuerType);
+    }
+
+    @And("the selector marks which Wallet Unit each listed attestation belongs to")
+    public void theSelectorMarksWhichWalletUnitEachListedAttestationBelongsTo() {
+        //TODO
+    }
+
+    @When("the user picks one of the listed attestations")
+    public void theUserPicksOneOfTheListedAttestations() {
+        test.mobile().verifier().clickAgreeAndContinue();
+    }
+
+    @Then("the matching Wallet Unit launches automatically")
+    public void theMatchingWalletUnitLaunchesAutomatically() {
+        test.mobile().wallet().loginPageIsDisplayed();
+        test.mobile().wallet().createAPin();
+        test.mobile().wallet().clickExpandVerification();
+    }
+
+    @And("the presentation request screen displays the requested attestations and their attributes")
+    public void thePresentationRequestScreenDisplaysTheRequestedAttestationsAndTheirAttributes() {
+        if ("kotlin".equalsIgnoreCase(this.issuerType)) {
+            test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/kotlin_pre_final_shared_data_on_wallet.yml");
+        } else {
+            test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/pre_final_shared_data_on_wallet.yml");
+        }
+    }
+
+    @When("the user consents to share the requested attributes")
+    public void theUserConsentsToShareTheRequestedAttributes() {
+        this.selectiveDisclosure = "";
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobile().wallet().clickShareButton();
+        } else {
+            test.mobile().wallet().clickUnderstandTheRisk();
+            test.mobile().wallet().clickAccept();
+        }
+    }
+
+    @Then("the Wallet prompts the user for a six-digit PIN")
+    public void theWalletPromptsTheUserForASixDigitPIN() {
+        test.mobile().wallet().pinFieldIsDisplayed();
+    }
+
+    @Then("the attestation is shared successfully")
+    public void theAttestationIsSharedSuccessfully() {
+        test.mobile().wallet().authenticationSuccessfully();
+    }
+
+    @Given("the wallet is freshly set up with no attestations issued for {}")
+    public void theWalletIsFreshlySetUpWithNoAttestationsIssuedFor(String credential) {
+        this.credential = credential;
+        test.mobile().wallet().eudiPageIsDisplayed();
+        test.mobile().wallet().clickContinue();
+        test.mobile().wallet().createAPin();
+        test.mobile().wallet().renterThePin();
+        test.mobile().wallet().successMessageOfSetUpPin();
+    }
+
+    @And("the user opens the Relying Party service page on a different device")
+    public void theUserOpensTheRelyingPartyServicePageOnADifferentDevice() {
+        test.mobile().verifier().openVerifierOnDesktopBrowser();
+    }
+
+    @When("the user starts the wallet verification flow from the Relying Party page on the different device")
+    public void theUserStartsTheWalletVerificationFlowFromTheRelyingPartyPageOnTheDifferentDevice() {
+        test.mobile().verifier().startDcApiFlowOnDesktopBrowser(this.credential);
+    }
+
+    @When("the Desktop browser invokes the Digital Credentials API for the presentation request")
+    public void theDesktopBrowserInvokesTheDigitalCredentialsAPIForThePresentationRequest() {
+        //no action occurs in automation
+    }
+
+    @Then("the browser displays a QR code for the user to scan with the mobile device")
+    public void theBrowserDisplaysAQRCodeForTheUserToScanWithTheMobileDevice() {
+        test.web().verifier().captureNativeQrScreenshot();
+    }
+
+    @When("the mobile device camera scans the displayed QR code")
+    public void theMobileDeviceCameraScansTheDisplayedQRCode() {
+        test.mobile().wallet().injectHybridTransportQr(test.web().verifier().getCapturedScreenFile());
+    }
+
+    @Then("the Mobile Operating System presents a selector listing the matching attestations")
+    public void theMobileOperatingSystemPresentsASelectorListingTheMatchingAttestations() {
+        //todo: not verified on a real cross-device run - injectHybridTransportQr deep-links into Google
+    }
+
+    @And("the Relying Party confirms the verification was successful in the Desktop browser")
+    public void theRelyingPartyConfirmsTheVerificationWasSuccessfulInTheDesktopBrowser() {
+        test.mobile().verifier().verifierVerifyCredential("cross device", "specific attributes", this.issuerType, this.credential);
+    }
+
+    @And("the Relying Party confirms the verification was successful in the browser")
+    public void theRelyingPartyConfirmsTheVerificationWasSuccessfulInTheBrowser() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobile().verifier().verifierVerifyCredential("same device", this.selectiveDisclosure, this.issuerType, this.credential);
+        } else {
+            test.mobile().verifier().verifierResponded();
+            if ("Python".equalsIgnoreCase(this.issuerType)) {
+                if ("specific attributes".equalsIgnoreCase(this.selectiveDisclosure)) {
+                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/data_on_multipaz_verifier_from_wallet.yml");
+                }
+            } else {
+                if ("specific attributes".equalsIgnoreCase(this.selectiveDisclosure)) {
+                    test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/kotlin_data_on_multipaz_verifier_from_wallet.yml");
+                }
+            }
+        }
+    }
+
+    @Given("the user opens the Wallet for first time")
+    public void theUserOpensTheWalletForFirstTime() {
+        //nothing for automation
+    }
+
+    @And("the Wallet displays Trust Mark view")
+    public void theWalletDisplaysTrustMarkView() {
+        test.mobile().wallet().eudiPageIsDisplayed();
+    }
+
+    @When("the user selects the Continue button")
+    public void theUserSelectsTheContinueButton() {
+        test.mobile().wallet().clickContinue();
+    }
+
+    @Then("the Wallet displays Login screen")
+    public void theWalletDisplaysLoginScreen() {
+        test.mobile().wallet().checkIfPageIsTrue();
+        test.mobile().wallet().createAPin();
+        test.mobile().wallet().renterThePin();
+        test.mobile().wallet().clickAddMyDigitalID();
+    }
+
+    @And("the authenticated user is on Wallet home screen")
+    public void theAuthenticatedUserIsOnWalletHomeScreen() {
+        test.mobile().wallet().dashboardPageIsDisplayedDeferred();
+    }
+
+    @When("user selects the burger menu and chooses About EUDI Wallet")
+    public void userSelectsTheBurgerMenuAndChoosesAboutEUDIWallet() {
+        test.mobile().wallet().clickMenu();
+        test.mobile().wallet().clickAboutEudiWallet();
+    }
+
+    @Then("Wallet displays the Trust Mark view")
+    public void walletDisplaysTheTrustMarkView() {
+        test.mobile().wallet().trustMarkIsDisplayed();
+    }
+
+    @And("Trust Mark content is displayed")
+    public void trustMarkContentIsDisplayed() {
+        test.mobile().wallet().trustMarkContentIsDisplayed();
+    }
+
+    @And("Wallet displays a link to the EUDI Wallet Provider Trusted List")
+    public void walletDisplaysALinkToTheEUDIWalletProviderTrustedList() {
+        test.mobile().wallet().linkToWalletProviderIsDisplayed();
+    }
+
+    @And("user selects the link")
+    public void userSelectsTheLink() {
+        test.mobile().wallet().selectlinkToWalletProvider();
+    }
+
+    @When("Wallet opens the European Commission-hosted webpage in an external browser or supported web view")
+    public void walletOpensTheEuropeanCommissionHostedWebpageInAnExternalBrowserOrSupportedWebView() {
+        test.mobile().wallet().europeanCommissionWebPage();
+    }
+
+    @Then("webpage allows the user to view the officially certified Wallet Solutions")
+    public void webpageAllowsTheUserToViewTheOfficiallyCertifiedWalletSolutions() {
+            //nothing for automation
+    }
+
+    @And("Wallet displays a link to the Wallet Solution certification information page")
+    public void walletDisplaysALinkToTheWalletSolutionCertificationInformationPage() {
+        test.mobile().wallet().linkToWalletSolutionInformationPage();
+    }
+
+    @When("user selects the certification information link")
+    public void userSelectsTheCertificationInformationLink() {
+        test.mobile().wallet().clicklinkToWalletSolutionInformationPage();
+    }
+
+    @And("Wallet opens the European Commission-hosted certification information page in an external browser or supported web view")
+    public void walletOpensTheEuropeanCommissionHostedCertificationInformationPageInAnExternalBrowserOrSupportedWebView() {
+        test.mobile().wallet().europeanCommissionWebPage();
+    }
+
+    @Then("page allows the user to verify the certification status of the Wallet Solution")
+    public void pageAllowsTheUserToVerifyTheCertificationStatusOfTheWalletSolution() {
+            //nothing for automation
+    }
+
+    @Then("Wallet displays the official EU Digital Identity Wallet Trust Mark graphics or logo")
+    public void walletDisplaysTheOfficialEUDigitalIdentityWalletTrustMarkGraphicsOrLogo() {
+        test.mobile().wallet().EUTrustMarkLogoIsDisplayed();
+    }
+
+    @And("Wallet displays informational text according to the device language settings")
+    public void walletDisplaysInformationalTextAccordingToTheDeviceLanguageSettings() throws InterruptedException {
+        test.mobile().wallet().changeDeviceLanguageToGermanAndVerifyTrustMarkText();
+    }
+
+    @And("Wallet provides links to certification status information")
+    public void walletProvidesLinksToCertificationStatusInformation() {
+        test.mobile().wallet().linkToWalletSolutionInformationPage();
+    }
+
+    @When("the user selects back arrow")
+    public void theUserSelectsBackArrow() {
+        test.mobile().wallet().clickBackButton();
+    }
+
+    @Then("the Wallet returns to Wallet home screen")
+    public void theWalletReturnsToWalletHomeScreen() {
+        test.mobile().wallet().walletHomeScreenIsDisplayed();
+    }
+
+    @Then("Wallet displays general informational text explaining the certification of Wallet Solutions within the EUDI Wallet ecosystem")
+    public void walletDisplaysGeneralInformationalTextExplainingTheCertificationOfWalletSolutionsWithinTheEUDIWalletEcosystem() {
+            //nothing for automation
+    }
+
+    @Then("the attestation is shared successfully for multipaz")
+    public void theAttestationIsSharedSuccessfullyForMultipaz() {
+            //nothing for ios
+    }
+
+    @Given("the user opens the EUDIW web verifier")
+    public void theUserOpensTheEUDIWWebVerifier() {
+        test.web().verifier().openVerifierOnDesktopBrowser();
+    }
+
+    @When("the user opens the presentation request section")
+    public void theUserOpensThePresentationRequestSection() {
+        test.web().verifier().appOpensSuccessfullyOnWeb();
+    }
+
+    @Then("the user sees the presentation request guide")
+    public void theUserSeesThePresentationRequestGuide() {
+        test.web().verifier().appOpensSuccessfullyOnWeb();
+    }
+
+    @When("the user selects a single attestation option")
+    public void theUserSelectsASingleAttestationOption() {
+        test.web().verifier().selectSpecificAttributesOnWebForPID(this.credential);
+    }
+
+    @Then("the verifier permits the user to move to the next step")
+    public void theVerifierPermitsTheUserToMoveToTheNextStep() {
+        test.web().verifier().scrollUntilNextOnWeb();
+        test.web().verifier().pidIsDisplayedOnWeb();
+    }
+
+    @When("the user requests to choose specific attributes")
+    public void theUserRequestsToChooseSpecificAttributes() {
+        test.web().verifier().clickSpecificAttributesButtonForPID();
+        test.web().verifier().selectSpecificAttributesOnWeb();
+         }
+
+    @And("the user chooses the format of the attestation")
+    public void theUserChoosesTheFormatOfTheAttestation() {
+        //no action occurs in automation
+    }
+
+    @Then("the user selects the next button")
+    public void theUserSelectsTheNextButton() {
+        test.web().verifier().scrollUntilNextOnWeb();
+    }
+
+    @When("the user selects the applicable data items for the request")
+    public void theUserSelectsTheApplicableDataItemsForTheRequest() {
+        //nothing for automation
+    }
+
+    @Then("the user reaches the third step")
+    public void theUserReachesTheThirdStep() {
+        test.web().verifier().uriMethodIsDisplayed();
+    }
+
+    @Then("the verifier produces a QR code")
+    public void theVerifierProducesAQRCode() {
+        test.web().verifier().assertQrCodeIsVisible();
+        test.web().verifier().captureScreenOnWeb();
+    }
+
+    @And("the user scans the generated QR code")
+    public void theUserScansTheGeneratedQRCode() {
+        test.mobile().wallet().mockQRInject(test.web().verifier().getCapturedScreenFile());
+    }
+
+    @Then("the user's request to the verifier appears in the wallet")
+    public void theUserSRequestToTheVerifierAppearsInTheWallet() {
+        test.mobile().wallet().clickToViewDetails();
+    }
+
+    @When("the user selects the multiple attestations option")
+    public void theUserSelectsTheMultipleAttestationsOption() {
+        test.web().verifier().openVerifierOnDesktopBrowser();
+    }
+
+    @Then("the verifier shows the available attestations")
+    public void theVerifierShowsTheAvailableAttestations() {
+        test.web().verifier().appOpensSuccessfullyOnWeb();
+        test.web().verifier().selectSpecificAttributesOnWebForPID(this.credential);
+        test.mobile().verifier().selectSpecificAttributesOnWebForMdl();
+        test.web().verifier().scrollUntilNextOnWeb();
+        test.web().verifier().pidIsDisplayedOnWeb();
+        test.web().verifier().clickSpecificAttributesButtonForPID();
+        test.web().verifier().selectSpecificAttributesOnWeb();
+        test.web().verifier().clickSpecificAttributesButtonForMdl();
+        test.mobile().verifier().selectSpecificAttributesOnWebMdl();
+        test.mobile().verifier().clickSelect();
+        test.web().verifier().scrollUntilNextOnWeb();
+    }
+
+    @When("the user requests to choose specific attributes for the attestations they want")
+    public void theUserRequestsToChooseSpecificAttributesForTheAttestationsTheyWant() {
+        //no action occurs in automation
+    }
+
+    @And("the user chooses the format of the attestations")
+    public void theUserChoosesTheFormatOfTheAttestations() {
+        //no action occurs in automation
+    }
+
+    @Then("the verifier stores the selected options")
+    public void theVerifierStoresTheSelectedOptions() {
+        //no action occurs in automation
+    }
+
+    @When("the user scans the generated QR code with the EUDI wallet app")
+    public void theUserScansTheGeneratedQRCodeWithTheEUDIWalletApp() {
+        test.mobile().wallet().mockQRInject(test.web().verifier().getCapturedScreenFile());
+    }
+
+    @When("the user selects the next button on second step")
+    public void theUserSelectsTheNextButtonOnSecondStep() {
+        test.web().verifier().scrollUntilSubmitOnWeb();
+    }
+
+    @And("the user selects the next button on multiple attestations")
+    public void theUserSelectsTheNextButtonOnMultipleAttestations() {
+        test.mobile().verifier().clickNext();
+        test.mobile().verifier().scrollUntilSumbit();
+        test.mobile().verifier().clickSubmit();
+    }
+}

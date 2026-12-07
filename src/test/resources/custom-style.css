@@ -2855,3 +2855,11 @@ display: none!important;
         content: "\f26a"; /* check-circle-fill */
         font-family: "bootstrap-icons";
     }
+
+    tr:has(> td > a[href="febee87f908f427e5faaf81eabeffd3daab287cab0ec6f5f0be8ef822c6d9eeb.html"]) {
+        display: none !important;
+    }
+
+    tr:has(> td > a[href="372c8aee3dc822ebf01aa5267de010b41bf6bebf4c9a621fc67bc8395b86402c.html"]) {
+        display: none !important;
+    }

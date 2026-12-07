@@ -20,8 +20,10 @@ import org.openqa.selenium.*;
 import org.openqa.selenium.interactions.Pause;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Sequence;
+import org.openqa.selenium.remote.RemoteWebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import java.io.IOException;
+import java.net.URI;
 import java.time.Duration;
 import java.util.*;
 import com.google.zxing.BarcodeFormat;
@@ -49,6 +51,19 @@ public class Wallet {
 
     public Wallet(TestSetup test) {
         this.test = test;
+    }
+
+    /**
+     * Extracts the host (without scheme) from the configured kotlin issuer URL,
+     * e.g. "https://issuer-backend.eudiw.dev/issuer/credentialsOffer/generate" -> "issuer-backend.eudiw.dev".
+     */
+    private String getKotlinIssuerHost() {
+        try {
+            URI uri = new URI(test.envDataConfig().getKotlinUrl());
+            return uri.getHost();
+        } catch (Exception e) {
+            throw new IllegalStateException("Invalid kotlin issuer URL: " + test.envDataConfig().getKotlinUrl(), e);
+        }
     }
 
     public void launchApp() {
@@ -223,9 +238,7 @@ public class Wallet {
 
     public void clickShareButton() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.clickShare)).click();
-            driver.terminateApp("com.android.chrome");
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickShare)).click();
 
@@ -362,7 +375,7 @@ public class Wallet {
         test.mobile().wallet().scrollUntilLearningCredentialOnDocuments();
         test.mobile().wallet().clickLearningCredentialKotlin();
         if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
-        test.mobile().wallet().clickContinue();
+                test.mobile().wallet().clickContinueNew();
         }
     }
 
@@ -456,6 +469,17 @@ public class Wallet {
         }
     }
 
+    public void userOpensMultipazVerifier() {
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            driver.runAppInBackground(Duration.ofSeconds(10));
+            driver.activateApp("com.apple.mobilesafari");
+            String url = test.envDataConfig().getMultipazVerifierUrl();
+            driver.get(url);
+            Map<String, Object> args = new HashMap<>();
+            args.put("bundleId", "com.apple.mobilesafari");
+            driver.executeScript("mobile: launchApp", args);
+    }
+
     public void detailsArePresented() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.issuanceDetails)).getText();
@@ -492,6 +516,14 @@ public class Wallet {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.clickExpandVerification)).click();
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickExpandVerification)).click();
+        }
+    }
+
+    public void clickExpandVerificationSigning() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.clickExpandVerification)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickExpandVerificationSigning)).click();
         }
     }
 
@@ -602,12 +634,29 @@ public class Wallet {
             Assert.assertEquals(Literals.Wallet.DOCUMENTS_PAGE_IS_DISPLAYED.label, pageHeader);
         } else {
             String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.documentsTab)).getText();
-            Assert.assertEquals(Literals.Wallet.DOCUMENTS_PAGE_IS_DISPLAYED.label, pageHeader);        }
+            Assert.assertEquals(Literals.Wallet.DOCUMENTS_PAGE_IS_DISPLAYED_IOS.label, pageHeader);        }
+    }
+
+    public void documentsIsDisplayedSecond() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(WalletElements.documentsTab)).getText();
+            Assert.assertEquals(Literals.Wallet.DOCUMENTS_PAGE_IS_DISPLAYED.label, pageHeader);
+        } else {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.documentsTab)).getText();
+            Assert.assertEquals(Literals.Wallet.DOCUMENTS_PAGE_IOS.label, pageHeader);        }
     }
 
     public void clickClose() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.clickClose)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickDone)).click();
+        }
+    }
+
+    public void clickCloseOnSuccess() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.clickX)).click();
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickDone)).click();
         }
@@ -645,6 +694,22 @@ public class Wallet {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.clickBackButton)).click();
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickBackButton)).click();
+        }
+    }
+
+    public void clickBackButtonChangePin() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.clickBackButtonChangePin)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickBackButton)).click();
+        }
+    }
+
+    public void clickBackButtonSign() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.clickBackButton)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickBackButtonSign)).click();
         }
     }
 
@@ -767,7 +832,30 @@ public class Wallet {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.walletHomeScreenDisplayed));
         } else {
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.homePageIsDisplayed));
+            // On iOS, the About screen "Back" returns to the menu drawer. Close it first (if open),
+            // then verify the home/dashboard screen.
+            closeIosMenuIfOpen();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.dashboardPageIsDisplayed));
+        }
+    }
+
+    /**
+     * On iOS, if the menu drawer is open (identified by the "My EU Wallet" navigation bar),
+     * taps the menu's back button to close it and reveal the home screen.
+     */
+    private void closeIosMenuIfOpen() {
+        if (!test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            try {
+                WebElement menuBar = test.mobileWebDriverFactory().getWait().until(
+                        ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.myEuWalletMenu));
+                if (menuBar.isDisplayed()) {
+                    test.mobileWebDriverFactory().getWait().until(
+                            ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickBackButton)).click();
+                    Thread.sleep(1500);
+                }
+            } catch (Exception e) {
+                // Menu not open - nothing to close
+            }
         }
     }
 
@@ -985,7 +1073,6 @@ public class Wallet {
             Thread.sleep(5000);
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickLoyalty)).click();
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickContinue)).click();
             Thread.sleep(5000);
         }
     }
@@ -997,7 +1084,10 @@ public class Wallet {
         test.mobile().wallet().clickFromList();
         test.mobile().wallet().scrollUntilLoyaltyOnDocuments();
         test.mobile().wallet().clickLoyalty();
-        test.mobile().issuer().issueLoyalty();
+        if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+            test.mobile().wallet().clickContinueNew();
+        }
+            test.mobile().issuer().issueLoyalty();
     }
 
     private boolean isElementVisible(IOSDriver driver, String issuerType) {
@@ -1031,8 +1121,7 @@ public class Wallet {
         } else {
             test.mobileWebDriverFactory().getWait()
                     .until(ExpectedConditions.presenceOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.scanQR)).click();
-            test.mobileWebDriverFactory().getWait()
-                    .until(ExpectedConditions.presenceOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickAllow)).click();
+            test.mobile().wallet().clickContinueNew();
         }
     }
 
@@ -1045,35 +1134,39 @@ public class Wallet {
         }
     }
 
+    private String decodeQrContent(File qrImagePath) throws Exception {
+        if (qrImagePath == null) {
+            throw new IllegalArgumentException("QR image file path is null");
+        }
+        if (!qrImagePath.exists()) {
+            throw new IllegalArgumentException("QR image file does not exist: " + qrImagePath.getAbsolutePath());
+        }
+
+        BufferedImage bufferedImage = ImageIO.read(qrImagePath);
+
+        BufferedImage grayImage = new BufferedImage(
+                bufferedImage.getWidth(),
+                bufferedImage.getHeight(),
+                BufferedImage.TYPE_BYTE_GRAY
+        );
+        grayImage.getGraphics().drawImage(bufferedImage, 0, 0, null);
+
+        LuminanceSource source = new BufferedImageLuminanceSource(grayImage);
+        BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(source));
+        Map<DecodeHintType, Object> hints = new EnumMap<>(DecodeHintType.class);
+        hints.put(DecodeHintType.POSSIBLE_FORMATS, Collections.singletonList(BarcodeFormat.QR_CODE));
+        hints.put(DecodeHintType.TRY_HARDER, Boolean.TRUE);
+
+        Result result = new MultiFormatReader().decode(bitmap, hints);
+        return result.getText();
+    }
+
     public void mockQRInject(File qrImagePath) {
         int maxAttempts = 2;
 
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             try {
-                if (qrImagePath == null) {
-                    throw new IllegalArgumentException("QR image file path is null");
-                }
-                if (!qrImagePath.exists()) {
-                    throw new IllegalArgumentException("QR image file does not exist: " + qrImagePath.getAbsolutePath());
-                }
-
-                BufferedImage bufferedImage = ImageIO.read(qrImagePath);
-
-                BufferedImage grayImage = new BufferedImage(
-                        bufferedImage.getWidth(),
-                        bufferedImage.getHeight(),
-                        BufferedImage.TYPE_BYTE_GRAY
-                );
-                grayImage.getGraphics().drawImage(bufferedImage, 0, 0, null);
-
-                LuminanceSource source = new BufferedImageLuminanceSource(grayImage);
-                BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(source));
-                Map<DecodeHintType, Object> hints = new EnumMap<>(DecodeHintType.class);
-                hints.put(DecodeHintType.POSSIBLE_FORMATS, Collections.singletonList(BarcodeFormat.QR_CODE));
-                hints.put(DecodeHintType.TRY_HARDER, Boolean.TRUE);
-
-                Result result = new MultiFormatReader().decode(bitmap, hints);
-                String qrContent = result.getText();
+                String qrContent = decodeQrContent(qrImagePath);
 
                 System.out.println("QR decoded successfully on attempt " + attempt);
 
@@ -1106,6 +1199,40 @@ public class Wallet {
         }
     }
 
+    public void injectHybridTransportQr(File qrImagePath) {
+        int maxAttempts = 2;
+
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                String qrContent = decodeQrContent(qrImagePath);
+
+                System.out.println("Hybrid QR decoded successfully on attempt " + attempt);
+
+                test.mobileWebDriverFactory().androidDriver.executeScript("mobile: deepLink",
+                        ImmutableMap.of(
+                                "url", qrContent,
+                                "package", "com.google.android.gms"
+                        ));
+
+                return;
+
+            } catch (com.google.zxing.NotFoundException e) {
+                System.out.println("QR not found in image (attempt " + attempt + ")");
+
+                if (attempt == maxAttempts) {
+                    throw new RuntimeException("QR code not found after retries: " + qrImagePath.getAbsolutePath(), e);
+                }
+
+            } catch (Exception e) {
+                System.out.println("Hybrid QR processing error (attempt " + attempt + "): " + e.getMessage());
+
+                if (attempt == maxAttempts) {
+                    throw new RuntimeException("Failed to inject hybrid-transport QR after retries", e);
+                }
+            }
+        }
+    }
+
     public void clickAuthenticate() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobileWebDriverFactory().getWait()
@@ -1124,20 +1251,7 @@ public class Wallet {
         } else {
             test.mobileWebDriverFactory().getWait()
                     .until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickIssue)).click();
-            try {
-                WebElement continueButton = new WebDriverWait(
-                        test.mobileWebDriverFactory().getDriverIos(),
-                        Duration.ofSeconds(15)
-                ).until(ExpectedConditions.visibilityOfElementLocated(
-                        eu.europa.eudi.elements.ios.WalletElements.clickContinue
-                ));
-
-                continueButton.click();
-
-            } catch (TimeoutException e) {
-                // Button is not displayed → do nothing
-            }
-            }
+        }
     }
 
     public void insertPidFromList() throws InterruptedException {
@@ -1148,9 +1262,67 @@ public class Wallet {
         test.mobile().wallet().scrollUntilPidOnDocuments();
         test.mobile().wallet().clickPID();
         if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
-            test.mobile().wallet().clickContinue();
+            test.mobile().wallet().clickContinueNew();
         }
         test.mobile().issuer().issuePID(this.credential);
+    }
+
+    public void clickContinueNew() {
+        if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+
+            IOSDriver driver =
+                    (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(50));
+            try {
+                Alert alert = wait.until(ExpectedConditions.alertIsPresent());
+                alert.accept();
+                System.out.println("Alert found and accepted.");
+            } catch (TimeoutException e) {
+                System.out.println("No alert appeared. Continuing test...");
+            }
+        }else{
+            AndroidDriver driver =
+                    (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(50));
+            try {
+                Alert alert = wait.until(ExpectedConditions.alertIsPresent());
+                alert.accept();
+                System.out.println("Alert found and accepted.");
+            } catch (TimeoutException e) {
+                System.out.println("No alert appeared. Continuing test...");
+            }
+        }
+
+    }
+
+    public void clickOpenNew() {
+        IOSDriver driver =
+                (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(50));
+        try {
+            Alert alert = wait.until(ExpectedConditions.alertIsPresent());
+            alert.accept();
+            System.out.println("Alert found and accepted.");
+        } catch (TimeoutException e) {
+            System.out.println("No alert appeared. Continuing test...");
+        }
+    }
+
+    public void clickAllowNew() {
+        IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(50));
+
+        try {
+            Alert alert = wait.until(ExpectedConditions.alertIsPresent());
+            alert.accept();
+            System.out.println("Alert found and accepted.");
+        } catch (TimeoutException e) {
+            System.out.println("No alert appeared. Continuing test...");
+        }
     }
 
     public void insertAttestationForSigning(String issuerType) throws InterruptedException {
@@ -1246,7 +1418,7 @@ public class Wallet {
         test.mobile().wallet().scrollUntilmDLOnDocuments("python");
         test.mobile().wallet().clickMdl();
         if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
-            test.mobile().wallet().clickContinue();
+            test.mobile().wallet().clickContinueNew();
         }
         test.mobile().issuer().issueMDL();
     }
@@ -1269,24 +1441,11 @@ public class Wallet {
         return !driver.findElements(eu.europa.eudi.elements.android.WalletElements.onlyThisTimeQR).isEmpty();
     }
 
-    public boolean isPopUpVisible() {
-        if (!test.getSystemOperation().equals(Literals.General.IOS.label)) {
-            return false;
-        }
-        IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
-        return !driver.findElements(eu.europa.eudi.elements.ios.WalletElements.clickAllow).isEmpty();
-    }
-
     public void clickOnlinePresentation() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.presenceOfElementLocated(eu.europa.eudi.elements.android.WalletElements.onlinePresentation)).click();
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickOnlinePresentation)).click();
-            if (test.mobile().wallet().isPopUpVisible()) {
-                test.mobileWebDriverFactory().getWait()
-                        .until(ExpectedConditions.presenceOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickAllow)).click();
-
-            }
         }
     }
 
@@ -1358,7 +1517,7 @@ public class Wallet {
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
             try {
                 driver.executeScript("mobile: scroll", ImmutableMap.of(
-                        "predicateString", "name == 'add_document_screen_attestation_issuer-backend.eudiw.dev_sdJwtPid' OR name == 'add_document_screen_attestation_issuer-backend.eudiw.dev_mDocPid'",
+                        "predicateString", "name == 'add_document_screen_attestation_" + getKotlinIssuerHost() + "_sdJwtPid' OR name == 'add_document_screen_attestation_" + getKotlinIssuerHost() + "_mDocPid'",
                         "direction", "down"
                 ));
             } catch (Exception ignored) {
@@ -1375,10 +1534,29 @@ public class Wallet {
         test.mobile().wallet().scrollUntilKotlinPidOnDocuments();
         test.mobile().wallet().clickKotlinPIDFromList();
         if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
-            test.mobile().wallet().clickContinue();
+            test.mobile().wallet().clickContinueNew();
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            if (!driver.findElements(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isEmpty()
+                    && driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isDisplayed()) {
+                test.mobile().issuer().signInUser();
+                test.mobile().issuer().fillLoginForm();
+            }
+        }else{
+                test.mobile().issuer().signInUser();
+                test.mobile().issuer().fillLoginForm();
         }
-        test.mobile().issuer().signInUser();
-        test.mobile().issuer().fillLoginForm();
+    }
+
+    public void insertPidFromListKotlinSecond() throws InterruptedException {
+        test.mobile().wallet().clickOnDocuments();
+        test.mobile().wallet().clickToAddDocument();
+        test.mobile().wallet().addDocumentPageIsDisplayed();
+        test.mobile().wallet().clickFromList();
+        test.mobile().wallet().scrollUntilKotlinPidOnDocuments();
+        test.mobile().wallet().clickKotlinPIDFromList();
+        if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+            test.mobile().wallet().clickContinueNew();
+        }
     }
 
     public void clickKotlinPIDFromList() throws InterruptedException {
@@ -1387,7 +1565,7 @@ public class Wallet {
         } else {
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
             By locator = AppiumBy.iOSNsPredicateString(
-                    "name == 'add_document_screen_attestation_issuer-backend.eudiw.dev_sdJwtPid' OR name == 'add_document_screen_attestation_issuer-backend.eudiw.dev_mDocPid'"
+                    "name == 'add_document_screen_attestation_" + getKotlinIssuerHost() + "_sdJwtPid' OR name == 'add_document_screen_attestation_" + getKotlinIssuerHost() + "_mDocPid'"
             );
             driver.setSetting("waitForQuiescence", false);
             driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(3));
@@ -1398,7 +1576,7 @@ public class Wallet {
                         return;
                     } catch (Exception e) {
                         driver.executeScript("mobile: scroll", ImmutableMap.of(
-                                "predicateString", "name == 'add_document_screen_attestation_issuer-backend.eudiw.dev_sdJwtPid' OR name == 'add_document_screen_attestation_issuer-backend.eudiw.dev_mDocPid'",
+                                "predicateString", "name == 'add_document_screen_attestation_" + getKotlinIssuerHost() + "_sdJwtPid' OR name == 'add_document_screen_attestation_" + getKotlinIssuerHost() + "_mDocPid'",
                                 "direction", "down"
                         ));
                     }
@@ -1539,7 +1717,6 @@ public class Wallet {
     }
 
     public void initiateCredential(String credential, String issuerType) {
-
         test.mobile().wallet().launchApp();
         test.mobile().wallet().eudiPageIsDisplayed();
         test.mobile().wallet().clickContinue();
@@ -1548,9 +1725,7 @@ public class Wallet {
         test.mobile().wallet().renterThePin();
         test.mobile().wallet().successMessageOfSetUpPin();
         test.mobile().wallet().clickAddMyDigitalID();
-
     }
-
 
     public void credentialStoredInWallet(String credential, String issuerType) {
         this.credential = credential;
@@ -1621,6 +1796,11 @@ public class Wallet {
             case "web verifier":
                 test.mobile().wallet().userOpensVerifier();
                 break;
+
+            case "multipaz":
+                test.mobile().wallet().userOpensMultipazVerifier();
+                break;
+
         }
     }
 
@@ -1648,9 +1828,8 @@ public class Wallet {
                     }
 
                     test.mobile().verifier().chooseWallet();
-                    if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
-                        test.mobile().wallet().pinFieldIsDisplayed();
-                        test.mobile().verifier().insertPIN();
+                    if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                        test.mobile().verifier().clickContinue();
                     }
                     test.mobile().verifier().viewDataPage();
 
@@ -1719,6 +1898,9 @@ public class Wallet {
                     test.mobile().wallet().createAPin();
                     test.mobile().wallet().clickAuthenticate();
                     test.mobile().wallet().clickOnlinePresentation();
+                    if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                        test.mobile().wallet().clickAllowNew();
+                    }
 
                     if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
                         if (test.mobile().wallet().isQrVisible()) {
@@ -1782,10 +1964,7 @@ public class Wallet {
                     }
 
                     test.mobile().verifier().chooseWallet();
-                    if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
-                        test.mobile().wallet().pinFieldIsDisplayed();
-                        test.mobile().verifier().insertPIN();
-                    }
+                    test.mobile().verifier().clickContinue();
                     test.mobile().verifier().viewDataPage();
 
                     if ("kotlin".equalsIgnoreCase(this.issuerType)) {
@@ -1808,7 +1987,7 @@ public class Wallet {
 
                     test.mobile().wallet().clickShareButton();
                     test.mobile().wallet().pinFieldIsDisplayed();
-                    test.mobile().verifier().insertPIN();
+                    test.mobile().wallet().createAPin();
                     test.mobile().wallet().authenticationSuccessfully();
                     break;
                 case "cross device":
@@ -1819,6 +1998,7 @@ public class Wallet {
                                 test.envDataConfig();
                                 String url = test.envDataConfig().getVerifierUrl();
                                 test.webWebDriverFactory().getDriverWeb().get(url);
+                                test.web().verifier().appOpensSuccessfullyOnWeb();
                                 test.web().verifier().appOpensSuccessfullyOnWeb();
                                 test.web().verifier().selectSpecificAttributesOnWebForMdl();
                                 test.web().verifier().scrollUntilNextOnWeb();
@@ -1840,12 +2020,16 @@ public class Wallet {
                     test.mobile().wallet().createAPin();
                     test.mobile().wallet().clickAuthenticate();
                     test.mobile().wallet().clickOnlinePresentation();
+                    if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                        test.mobile().wallet().clickAllowNew();
+                    }
                     if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
                         if (test.mobile().wallet().isQrVisible()) {
                             test.mobile().wallet().onlyThisTimeQR();
                         }
                     }
                     test.mobile().wallet().mockQRInject(test.web().verifier().getCapturedScreenFile());
+
                     if ("kotlin".equalsIgnoreCase(this.issuerType)) {
                         test.mobile().wallet().clickMDLFromKotlin();
                     } else {
@@ -1888,10 +2072,17 @@ public class Wallet {
         test.mobile().wallet().scrollUntilmDLOnDocuments("kotlin");
         test.mobile().wallet().clickMdlKotlin();
         if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
-            test.mobile().wallet().clickContinue();
+            test.mobile().wallet().clickContinueNew();
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            if (!driver.findElements(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isEmpty()
+                    && driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isDisplayed()) {
+                test.mobile().issuer().signInUser();
+                test.mobile().issuer().fillLoginForm();
+            }
+        }else{
+                test.mobile().issuer().signInUser();
+                test.mobile().issuer().fillLoginForm();
         }
-        test.mobile().issuer().signInUser();
-        test.mobile().issuer().fillLoginForm();
     }
 
     public void clickExpandVerificationForSDJWT(String issuerType) {
@@ -2059,7 +2250,7 @@ public class Wallet {
                 Assert.assertEquals(Literals.Wallet.PID_DEFERRED_DISPLAYED.label, pageHeader);
             }else {
                 String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.pidDefrredIsDisplayedKotlin)).getText();
-                Assert.assertEquals(Literals.Wallet.PID_DEFERRED_DISPLAYED_KOTLIN.label, pageHeader);
+                Assert.assertEquals(Literals.Wallet.PID_DEFERRED_DISPLAYED_KOTLIN_IOS.label, pageHeader);
             }
         }
     }
@@ -2218,6 +2409,7 @@ public class Wallet {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.clickProceed)).click();
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickProceed)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickOpenDigitalWallet)).click();
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickOpen)).click();
         }
     }
@@ -2327,7 +2519,7 @@ public class Wallet {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(WalletElements.eyeIcon)).click();
         } else {
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.eyeIcon)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.eyeIconNoBlured)).click();
         }
     }
 
@@ -2353,14 +2545,14 @@ public class Wallet {
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
             driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(1));
 
-            int maxScrolls = 10;
+            int maxScrolls = 30;
             int count = 0;
 
-            List<WebElement> els = driver.findElements(eu.europa.eudi.elements.ios.WalletElements.eyeIcon);
+            List<WebElement> els = driver.findElements(eu.europa.eudi.elements.ios.WalletElements.openIssuerDetails);
             while ((els.isEmpty() || !els.get(0).isDisplayed()) && count < maxScrolls) {
                 MobileActionsUtils.slowScrollUp();
                 count++;
-                els = driver.findElements(eu.europa.eudi.elements.ios.WalletElements.eyeIcon);
+                els = driver.findElements(eu.europa.eudi.elements.ios.WalletElements.openIssuerDetails);
             }
 
             if (els.isEmpty() || !els.get(0).isDisplayed()) {
@@ -2390,7 +2582,7 @@ public class Wallet {
 
     public void openIssuerDetails() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-            //nothing for android
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.openIssuerDetails)).click();
         }else{
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.openIssuerDetails)).click();
         }
@@ -2483,9 +2675,8 @@ public class Wallet {
     }
 
     public void walletUnableToAuthenticate() {
-        if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
-            test.mobile().wallet().pinFieldIsDisplayed();
-            test.mobile().verifier().insertPIN();
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobile().wallet().continueToTrustSite();
         }
         test.mobile().verifier().viewDataPage();
 
@@ -2633,8 +2824,8 @@ public class Wallet {
             WebElement documentsTab = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.clickDocuments));
             Assert.assertEquals("true", documentsTab.getAttribute("selected"));
         } else {
-            WebElement documentsTab = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickOnDocuments));
-            Assert.assertTrue(documentsTab.isSelected());
+            WebElement documentsTab = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickOnDocumentsHighlighted));
+            Assert.assertTrue(documentsTab.isEnabled());
         }
     }
 
@@ -2865,5 +3056,746 @@ public class Wallet {
             test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/Loyalty/py_data_on_wallet.yml");
             test.mobile().wallet().clickDone();
         }
+    }
+
+    public void qrCodeIsDisplayedOnTheTopRight() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            Boolean pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.qrCodeOnTopRight)).isDisplayed();
+            Assert.assertTrue("QR is displayed", pageHeader);
+        } else {
+            Boolean pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.qrCodeOnTopRight)).isEnabled();
+            Assert.assertTrue("QR is displayed", pageHeader);
+        }
+    }
+
+    public void historyTabIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.historyTab)).getText();
+            Assert.assertEquals(Literals.Wallet.HISTORY_TAB.label, pageHeader);
+        } else {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.historyTab)).getText();
+            Assert.assertEquals(Literals.Wallet.HISTORY_TAB.label, pageHeader);
+        }
+    }
+
+    public void clickInPersonPresentation() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.presenceOfElementLocated(eu.europa.eudi.elements.android.WalletElements.InPersonPresentation)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.presenceOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.InPersonPresentation)).click();
+        }
+    }
+
+    public void clickEnable() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.clickEnable)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickEnable)).click();
+        }
+    }
+
+    public void clickOn() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.clickOn)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickAllow)).click();
+        }
+    }
+
+    public void clickBackOnBlutooth() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.clickBackOnBlutooth)).click();
+        } else {
+            //nothing for ios
+        }
+    }
+
+    public void clickBackOnDevice() throws InterruptedException {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
+        } else {
+            test.mobile().wallet().restartApp();
+            test.mobile().wallet().createAPin();
+        }
+    }
+
+    public void authenticateMyIdentity() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.authenticateMyIdentity)).getText();
+            Assert.assertEquals(Literals.Wallet.AUTHENTICATE_ME_IDENTITY.label, pageHeader);
+        } else {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.authenticateMyIdentity)).getText();
+            Assert.assertEquals(Literals.Wallet.AUTHENTICATE_ME_IDENTITY_IOS.label, pageHeader);
+        }
+    }
+
+    public void scanQrText() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.scanQRText)).getText();
+            Assert.assertEquals(Literals.Wallet.SCANQRText.label, pageHeader);
+        } else {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.scanQRText)).getText();
+            Assert.assertEquals(Literals.Wallet.SCANQRText.label, pageHeader);
+        }
+    }
+
+    public void searchIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.searchIsDsiaplyed)).getText();
+            Assert.assertEquals(Literals.Wallet.SEARCH.label, pageHeader);
+        } else {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.searchIsDsiaplyed)).getText();
+            Assert.assertEquals(Literals.Wallet.SEARCH.label, pageHeader);
+        }
+    }
+
+    public void counterIsDisplayedOnDetails() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.counterIsDisplayedKotlinOnDetails)).getText();
+            Assert.assertEquals(Literals.Wallet.COUNTER_DISPLAYED_KOTLIN_ON_DETAILS.label, pageHeader);
+        } else {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.counterIsDisplayedKotlinOnDetails)).getText();
+            Assert.assertEquals(Literals.Wallet.COUNTER_DISPLAYED_KOTLIN_ON_DETAILS.label, pageHeader);
+        }
+    }
+
+    public void clickFilter() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.filterTab)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.filterTab)).click();
+        }
+    }
+
+    public void clickDownward() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.downwardIsDisplayed)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.downwardIsDisplayed)).click();
+        }
+    }
+
+    public void upwardIsDisplayed() {
+        boolean pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.upwardIsDisplayed)).isDisplayed();
+        Assert.assertTrue("Upward is displayed", pageHeader);
+    }
+
+    public void historyIconIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.historyIcon)).isDisplayed();
+            Assert.assertTrue("History icon is displayed", pageHeader);
+        } else {
+            boolean pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.historyIcon)).isDisplayed();
+            Assert.assertTrue("History icon is displayed", pageHeader);
+        }
+    }
+
+    public void clickHistoryTab() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.historyTab)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.historyTab)).click();
+        }
+    }
+
+    public void historyScreenIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.historyScreen)).getText();
+            Assert.assertEquals(Literals.Wallet.HISTORY_TAB.label, pageHeader);
+        } else {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.historyScreen)).getAttribute("name");
+            Assert.assertEquals(Literals.Wallet.HISTORY_TAB.label, pageHeader);
+        }
+    }
+
+    public void downwardIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.downwardIsDisplayed)).isDisplayed();
+            Assert.assertTrue("Downward is displayed", pageHeader);
+        } else {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.scanQRText)).getText();
+            Assert.assertEquals(Literals.Wallet.SCANQRText.label, pageHeader);
+        }
+    }
+
+    public void clickMenu() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.clickMenu)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickMenu)).click();
+        }
+    }
+
+    public void clickChangePin() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.clickChangePin)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickChangePin)).click();
+        }
+    }
+
+    public void changePinIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.changePinIsDisplayed)).getText();
+            Assert.assertEquals(Literals.Wallet.CHANGE_PIN.label, pageHeader);
+        } else {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.changePinIsDisplayed)).getText();
+            Assert.assertEquals(Literals.Wallet.CHANGE_PIN.label, pageHeader);
+        }
+    }
+
+    public void clickCloseButton() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.clickCloseButton)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickCloseButton)).click();
+        }
+    }
+
+    public void cancelPinIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.cancelPinIsDisplayed)).getText();
+            Assert.assertEquals(Literals.Wallet.CANCEL_PIN.label, pageHeader);
+        } else {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.cancelPinIsDisplayed)).getText();
+            Assert.assertEquals(Literals.Wallet.CANCEL_PIN.label, pageHeader);
+        }
+    }
+
+    public void welcomeLogoIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.welcomeLogo)).isDisplayed();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.welcomeLogo)).isDisplayed();
+        }
+    }
+
+    public void welcomeSubtitleIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String subtitle = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.welcomeSubtitle)).getText();
+            Assert.assertEquals(Literals.Wallet.WELCOME_SUBTITLE.label, subtitle);
+        } else {
+            String subtitle = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.welcomeSubtitle)).getText();
+            Assert.assertEquals(Literals.Wallet.WELCOME_SUBTITLE.label, subtitle);
+        }
+    }
+
+    public void typeApin() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.typeApinIsDispalyed)).getText();
+            Assert.assertEquals(Literals.Wallet.TYPE_A_PIN.label, pageHeader);
+        } else {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.typeApinIsDispalyed)).getText();
+            Assert.assertEquals(Literals.Wallet.TYPE_A_PIN.label, pageHeader);
+        }
+    }
+
+    public void confirmPinLabelIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.confirmPinLabel)).getText();
+            Assert.assertEquals(Literals.Wallet.CONFIRM_PIN_LABEL.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.confirmPinLabel)).getText();
+            Assert.assertEquals(Literals.Wallet.CONFIRM_PIN_LABEL.label, label);
+        }
+    }
+
+    public void clickSettings() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.settings)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.settings)).click();
+        }
+    }
+
+    public void enableRegistrationCertificate() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.enableRegistrationsCertifiacte)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.enableRegistrationsCertifiacte)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.restartRequiredOkButton)).click();
+        }
+    }
+
+    public void clickPresentationTransaction() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.presentationTransaction)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.presentationTransaction)).click();
+        }
+    }
+
+    public void transactionInformationIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.transactionInformationIsDisplayed)).getText();
+            Assert.assertEquals(Literals.Wallet.TRANSACTION_INFORMATION.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.transactionInformationIsDisplayed)).getText();
+            Assert.assertEquals(Literals.Wallet.TRANSACTION_INFORMATION.label, label);
+        }
+    }
+
+    public void clickViewDetails() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.clickViewDetails)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickViewDetails)).click();
+        }
+    }
+
+    public void intededUseIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.intededUse)).getText();
+            Assert.assertEquals(Literals.Wallet.INTETED_USE.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.intededUse)).getText();
+            Assert.assertEquals(Literals.Wallet.INTETED_USE.label, label);
+        }
+    }
+
+    public void forTestingPurposes() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.forTestingPurposes)).getText();
+            Assert.assertEquals(Literals.Wallet.FOR_TESTING_PURPOSES.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.forTestingPurposes)).getText();
+            Assert.assertEquals(Literals.Wallet.FOR_TESTING_PURPOSES_IOS.label, label);
+        }
+    }
+
+    public void privacyPolicyIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.privacyPolicy)).getText();
+            Assert.assertEquals(Literals.Wallet.PRIVACY_POLICY.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.privacyPolicy)).getText();
+            Assert.assertEquals(Literals.Wallet.PRIVACY_POLICY.label, label);
+        }
+    }
+
+    public void urlPrivacyPolicyIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.urlPrivacyPolicy)).getText();
+            Assert.assertEquals(Literals.Wallet.URL_PRIVACY.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.urlPrivacyPolicy)).getText();
+            Assert.assertEquals(Literals.Wallet.URL_PRIVACY.label, label);
+        }
+    }
+
+    public void dataSharedIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.dataSharedIsDisplayed)).getText();
+            Assert.assertEquals(Literals.Wallet.DATA_SHARED.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.dataSharedIsDisplayed)).getText();
+            Assert.assertEquals(Literals.Wallet.DATA_SHARED.label, label);
+        }
+    }
+
+    public void scrollUntilDataShared() throws InterruptedException {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(1));
+
+            for (int i = 0; i < 7; i++) {
+                try {
+                    WebElement pidElement = driver.findElement(eu.europa.eudi.elements.android.WalletElements.dataSharedIsDisplayed);
+                    if (pidElement.isDisplayed()) break;
+                } catch (Exception e) {
+                    MobileActionsUtils.slowScroll();
+                }
+            }
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(50));
+
+        } else {
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            int i = 1;
+            while (i < 6) {
+                WebElement scrollView = driver.findElement(AppiumBy.className("XCUIElementTypeScrollView"));
+                String elementId = ((RemoteWebElement) scrollView).getId();
+                Map<String, Object> params = new HashMap<>();
+                params.put("direction", "up");
+                params.put("element", elementId);
+                driver.executeScript("mobile: swipe", params);
+                i++;
+            }
+        }
+    }
+
+    public void familyNameOnHistory() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.familyNameOnHistory)).getText();
+            Assert.assertEquals(Literals.Wallet.FAMILY_NAME_HISTORY.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.familyNameOnHistory)).getText();
+            Assert.assertEquals(Literals.Wallet.FAMILY_NAME_HISTORY.label, label);
+        }
+    }
+
+    public void givemNameOnHistory() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.givenNameOnHistory)).getText();
+            Assert.assertEquals(Literals.Wallet.GIVEN_NAME_HISTORY.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.givenNameOnHistory)).getText();
+            Assert.assertEquals(Literals.Wallet.GIVEN_NAME_HISTORY.label, label);
+        }
+    }
+
+    public void birthDateOnHistory() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.birthDateOnHistory)).getText();
+            Assert.assertEquals(Literals.Wallet.BIRTH_DATE.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.birthDateOnHistory)).getText();
+            Assert.assertEquals(Literals.Wallet.BIRTH_DATE.label, label);
+        }
+    }
+
+    public void scrollUntilInitiateDeletion() throws InterruptedException {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(1));
+
+            for (int i = 0; i < 7; i++) {
+                try {
+                    WebElement pidElement = driver.findElement(eu.europa.eudi.elements.android.WalletElements.initiateDeletion);
+                    if (pidElement.isDisplayed()) break;
+                } catch (Exception e) {
+                    MobileActionsUtils.slowScroll();
+                }
+            }
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(50));
+
+        } else {
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            int i = 1;
+            while (i < 6) {
+                WebElement scrollView = driver.findElement(AppiumBy.className("XCUIElementTypeScrollView"));
+                String elementId = ((RemoteWebElement) scrollView).getId();
+                Map<String, Object> params = new HashMap<>();
+                params.put("direction", "up");
+                params.put("element", elementId);
+                driver.executeScript("mobile: swipe", params);
+                i++;
+            }
+        }
+    }
+
+    public void scrollUntilDataDeletionRequestInitiation() throws InterruptedException {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(1));
+
+            for (int i = 0; i < 7; i++) {
+                try {
+                    WebElement pidElement = driver.findElement(eu.europa.eudi.elements.android.WalletElements.dataDeletionRequestInitiation);
+                    if (pidElement.isDisplayed()) break;
+                } catch (Exception e) {
+                    MobileActionsUtils.slowScroll();
+                }
+            }
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(50));
+
+        } else {
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            int i = 1;
+            while (i < 6) {
+                WebElement scrollView = driver.findElement(AppiumBy.className("XCUIElementTypeScrollView"));
+                String elementId = ((RemoteWebElement) scrollView).getId();
+                Map<String, Object> params = new HashMap<>();
+                params.put("direction", "up");
+                params.put("element", elementId);
+                driver.executeScript("mobile: swipe", params);
+                i++;
+            }
+        }
+    }
+
+    public void initiateDeletionIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.initiateDeletion)).getText();
+            Assert.assertEquals(Literals.Wallet.INITIATE_DELETION.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.initiateDeletion)).getText();
+            Assert.assertEquals(Literals.Wallet.INITIATE_DELETION.label, label);
+        }
+    }
+
+    public void clickInitiateDeletion() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(WalletElements.initiateDeletion)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.initiateDeletion)).click();
+        }
+    }
+
+    public void informationalScreen() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.informationalScreen)).getText();
+            Assert.assertEquals(Literals.Wallet.INFORMATIONAL_SCREEN.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.informationalScreen)).getText();
+            Assert.assertEquals(Literals.Wallet.INFORMATIONAL_SCREEN.label, label);
+        }
+    }
+
+    public void clarifyForCommunicationChanel() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.clarifyForCommunicationChanel)).getText();
+            Assert.assertEquals(Literals.Wallet.CLARIFY_FOR_COMMUNICATION_CHANEL.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait(). until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clarifyForCommunicationChanel)).getText();
+            Assert.assertEquals(Literals.Wallet.CLARIFY_FOR_COMMUNICATION_CHANEL_IOS.label, label);
+        }
+    }
+
+    public void notesForTheRequest() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.notesForRequest)).getText();
+            Assert.assertEquals(Literals.Wallet.NOTES_FOR_REQUEST.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.notesForRequest)).getText();
+            Assert.assertEquals(Literals.Wallet.NOTES_FOR_REQUEST.label, label);
+        }
+    }
+
+    public void theRelyingPartyIsResponsible() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.theRelyingPartyIsResponsible)).getText();
+            Assert.assertTrue(label.contains(Literals.Wallet.THE_RELYING_PARTY_IS_RESPONSIBLE.label));
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.theRelyingPartyIsResponsible)).getText();
+            Assert.assertTrue(label.contains(Literals.Wallet.THE_RELYING_PARTY_IS_RESPONSIBLE_IOS.label));
+        }
+    }
+
+    public void buttonToWebsite() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.buttonToWebsite)).getText();
+            Assert.assertEquals(Literals.Wallet.BUTTON_TO_WEBSITE.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.buttonToWebsite)).getText();
+            Assert.assertEquals(Literals.Wallet.BUTTON_TO_WEBSITE_IOS.label, label);
+        }
+    }
+
+    public void clickButtonToWebsite() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(WalletElements.buttonToWebsite)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.buttonToWebsite)).click();
+        }
+    }
+
+    public void dataDeletionRequestInitiation() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.dataDeletionRequestInitiation)).getText();
+            Assert.assertEquals(Literals.Wallet.DATA_DELETION_REQUEST_INITIATION.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.dataDeletionRequestInitiation)).getText();
+            Assert.assertEquals(Literals.Wallet.DATA_DELETION_REQUEST_INITIATION.label, label);
+        }
+    }
+
+    public void previousDataDeletionIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.previousDataDeletionIsDisplayed)).getText();
+            Assert.assertEquals(Literals.Wallet.PREVIOUS_DATA_DELETION_IS_DISPLAYED.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.previousDataDeletionIsDisplayed)).getText();
+            Assert.assertEquals(Literals.Wallet.PREVIOUS_DATA_DELETION_IS_DISPLAYED_IOS.label, label);
+        }
+    }
+
+    public void clickdataDeletionRequestInitiation() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(WalletElements.dataDeletionRequestInitiation)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.dataDeletionRequestInitiation)).click();
+        }
+    }
+
+    public void scrollUntilInitiateDeletionIsDisabled() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.initiateDeletion)).isSelected();
+            Assert.assertFalse("Initiate Deletion is Disabled", label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.initiateDeletion)).getText();
+            Assert.assertEquals(Literals.Wallet.INITIATE_DELETION.label, label);
+        }
+    }
+
+    public void clickAboutEudiWallet() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(WalletElements.aboutEudiWallet)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.aboutEudiWallet)).click();
+        }
+    }
+
+    public void trustMarkIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.trustMarkIsDisplayed)).getText();
+            Assert.assertEquals(Literals.Wallet.TRUSTMARK_IS_DISPLAYED.label, label);
+        } else {
+            // The trust mark title is localized; "EU Digital Identity Wallet" is present in both languages.
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkTitleIsDisplayed)).getText();
+            Assert.assertEquals(Literals.Wallet.EU_IS_DISPLAYED.label, label);
+        }
+    }
+
+    public void trustMarkContentIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.trustMarkContentIsDisplayed)).isDisplayed();
+            Assert.assertTrue("Trust Mark is displayed", label);
+        } else {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkContentIsDisplayed)).isDisplayed();
+            Assert.assertTrue("Trust Mark is displayed", label);
+        }
+    }
+
+    public void linkToWalletProviderIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.linkToWalletProviderIsDisplayed)).isDisplayed();
+            Assert.assertTrue("Link is displayed", label);
+        } else {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.linkToWalletProviderIsDisplayed)).isDisplayed();
+            Assert.assertTrue("Link is displayed", label);
+        }
+    }
+
+    public void selectlinkToWalletProvider() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(WalletElements.linkToWalletProviderIsDisplayed)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.linkToWalletProviderIsDisplayed)).click();
+        }
+    }
+
+    public void europeanCommissionWebPage() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.europeanCommissionWebPageIsDisplayed)).getText();
+            Assert.assertEquals(Literals.Wallet.EUROPEAN_COMMISSION_IS_DISPLAYED.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.europeanCommissionWebPageIsDisplayed)).getText();
+            Assert.assertEquals(Literals.Wallet.EUROPEAN_COMMISSION_IS_DISPLAYED.label, label);
+        }
+    }
+
+    public void linkToWalletSolutionInformationPage() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String label = test.mobileWebDriverFactory()
+                    .getWait()
+                    .until(ExpectedConditions.visibilityOfElementLocated(
+                            eu.europa.eudi.elements.android.WalletElements.linkToWalletSolutionInformationPage))
+                    .getText();
+
+            String expected = Literals.Wallet.LINK_TO_WALLET_SOLUTION_INFORMATION.label;
+
+            Assert.assertEquals(
+                    expected.replace('\u00A0', ' ').replaceAll("\\s+", " ").trim(),
+                    label.replace('\u00A0', ' ').replaceAll("\\s+", " ").trim()
+            );
+        } else {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.linkToWalletSolutionInformationPage)).isDisplayed();
+            Assert.assertTrue("Link is displayed", label);
+        }
+    }
+
+    public void clicklinkToWalletSolutionInformationPage() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(WalletElements.clicklinkToWalletSolutionInformationPage)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.linkToWalletSolutionInformationPage)).click();
+        }
+    }
+
+    public void EUTrustMarkLogoIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.EUTrustMarkLogoIsDisplayed)).isDisplayed();
+            Assert.assertTrue("Link is displayed", label);
+        } else {
+            // iOS: the trust mark logo is rendered as part of the trust mark header (localized title)
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkTitleIsDisplayed)).isDisplayed();
+            Assert.assertTrue("EU Digital Identity Wallet Trust Mark is displayed", label);
+        }
+    }
+
+    public void changeDeviceLanguageToGermanAndVerifyTrustMarkText() throws InterruptedException {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+
+            driver.activateApp("com.android.settings");
+            scrollToTextInSettings("General management", 10);
+            clickByTextInSettings("General management");
+            scrollToTextInSettings("Language", 6);
+            clickByTextInSettings("Language");
+            clickByTextInSettings("Add language");
+            scrollToTextInSettings("Deutsch", 15);
+            clickByTextInSettings("Deutsch");
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(
+                    eu.europa.eudi.elements.android.WalletElements.settingsCountryGermany)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(
+                    eu.europa.eudi.elements.android.WalletElements.settingsSetAsDefault)).click();
+            driver.activateApp(test.envDataConfig().getAppiumAndroidAppPackage());
+            WebElement pinField = test.mobileWebDriverFactory().getWait().until(
+                    ExpectedConditions.presenceOfElementLocated(AppiumBy.className("android.widget.EditText")));
+            pinField.click();
+            for (char digit : test.envDataConfig().getPin().toCharArray()) {
+                driver.pressKey(new KeyEvent(AndroidKey.valueOf("DIGIT_" + digit)));
+            }
+            test.mobile().wallet().clickMenu();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(
+                    eu.europa.eudi.elements.android.WalletElements.aboutEudiWallet)).click();
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(
+                    eu.europa.eudi.elements.android.WalletElements.trustMarkContentIsDisplayedGerman)).getText();
+            Assert.assertEquals(Literals.Wallet.TRUSTMARK_CONTENT_IS_DISPLAYED_GERMAN.label, label);
+        } else {
+            String label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(
+                    eu.europa.eudi.elements.ios.WalletElements.trustMarkContentIsDisplayedGerman)).getText();
+            Assert.assertEquals(Literals.Wallet.TRUSTMARK_CONTENT_IS_DISPLAYED_GERMAN.label, label);
+        }
+    }
+
+    public void scrollToTextInSettings(String text, int maxSwipes) {
+        AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+        for (int i = 0; i < maxSwipes; i++) {
+            try {
+                WebElement el = driver.findElement(AppiumBy.androidUIAutomator(
+                        "new UiSelector().text(\"" + text + "\")"));
+                if (el.isDisplayed()) return;
+            } catch (Exception e) {
+                // not visible yet, keep scrolling
+            }
+            slowScroll(driver);
+        }
+    }
+
+    public void clickByTextInSettings(String text) {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(
+                AppiumBy.androidUIAutomator("new UiSelector().text(\"" + text + "\")"))).click();
+    }
+
+    public void openDigitalWallet() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(WalletElements.openDigitalWallet)).click();
+    }
+
+    public void continueToTrustSite() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(WalletElements.continueToTrustSite)).click();
+    }
+
+    public void clickUnderstandTheRisk() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickUnderstandTheRisk)).click();
+    }
+
+    public void clickAccept() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickAccept)).click();
+    }
+
+    public void clickCancelOnWallet() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.clickCancelOnWallet)).click();
     }
 }

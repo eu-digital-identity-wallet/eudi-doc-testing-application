@@ -41,6 +41,7 @@ public class EnvDataConfig {
     public static final String BROWSERSTACK_IOS_AUTOMATION_NAME = "browserstack.ios.automationName";
     public static final String KOTLIN_ISSUER = "kotlin.url";
     public static final String VERIFIER_URL = "verifier.url";
+    public static final String MULTIPAZ_VERIFIER_URL = "multipaz.verifier.url";
     public static final String PYTHON_ISSUER = "python.url";
     public static final String SAMPLE_DOCUMENT_URL = "sample.document.url";
 
@@ -69,7 +70,7 @@ public class EnvDataConfig {
         return getEnvProperties().getProperty(APPIUM_IOS_AUTOMATION_NAME);
     }
     public String getAppiumIosBundleId() {
-        return getEnvProperties().getProperty(APPIUM_IOS_BUNDLE_ID);
+        return getEnvProperties().getProperty(APPIUM_IOS_BUNDLE_ID + "." + getEnvironmentSuffix());
     }
 
     public String getAppiumAndroidDeviceName() {
@@ -91,7 +92,7 @@ public class EnvDataConfig {
         return getEnvProperties().getProperty(APPIUM_ANDROID_AUTOMATION_NAME);
     }
     public String getAppiumAndroidAppPackage() {
-        return getEnvProperties().getProperty(APPIUM_ANDROID_APP_PACKAGE);
+        return getEnvProperties().getProperty(APPIUM_ANDROID_APP_PACKAGE + "." + getEnvironmentSuffix());
     }
 
     public int getAppiumLongWaitInSeconds() {
@@ -133,6 +134,19 @@ public class EnvDataConfig {
         return properties;
     }
 
+    /**
+     * Resolves the active environment suffix ("prod" or "dev").
+     * A system property (e.g. -Dapp.environment=dev) takes precedence,
+     * otherwise it falls back to the value in env.properties, defaulting to "prod".
+     */
+    private String getEnvironmentSuffix() {
+        String fromSystem = System.getProperty("app.environment");
+        if (fromSystem != null && !fromSystem.isBlank()) {
+            return fromSystem;
+        }
+        return getEnvProperties().getProperty("app.environment", "prod");
+    }
+
     private static Properties readProperties(String filePath) {
         Properties properties = new Properties();
         try (FileInputStream fileInputStream = new FileInputStream(filePath)) {
@@ -151,7 +165,7 @@ public class EnvDataConfig {
     }
 
     public String getAppiumBrowserstackAndroidAppUrl() {
-        return getEnvProperties().getProperty(BROWSERSTACK_ANDROID_APP_URL);
+        return getEnvProperties().getProperty(BROWSERSTACK_ANDROID_APP_URL + "." + getEnvironmentSuffix());
     }
 
     public String getAppiumBrowserstackAndroidDeviceName() {
@@ -190,7 +204,7 @@ public class EnvDataConfig {
     }
 
     public String getAppiumBrowserstackIosAppUrl() {
-        return getEnvProperties().getProperty(BROWSERSTACK_IOS_APP_URL);
+        return getEnvProperties().getProperty(BROWSERSTACK_IOS_APP_URL + "." + getEnvironmentSuffix());
     }
 
     public String getAppiumBrowserstackIosDeviceName() {
@@ -207,15 +221,19 @@ public class EnvDataConfig {
     }
 
     public String getVerifierUrl() {
-        return getEnvProperties().getProperty(VERIFIER_URL);
+        return getEnvProperties().getProperty(VERIFIER_URL + "." + getEnvironmentSuffix());
+    }
+
+    public String getMultipazVerifierUrl() {
+        return getEnvProperties().getProperty(MULTIPAZ_VERIFIER_URL);
     }
 
     public String getKotlinUrl() {
-        return getEnvProperties().getProperty(KOTLIN_ISSUER);
+        return getEnvProperties().getProperty(KOTLIN_ISSUER + "." + getEnvironmentSuffix());
     }
 
     public String getPythonUrl() {
-        return getEnvProperties().getProperty(PYTHON_ISSUER);
+        return getEnvProperties().getProperty(PYTHON_ISSUER + "." + getEnvironmentSuffix());
     }
 
     public String getSampleDocumentUrl() {

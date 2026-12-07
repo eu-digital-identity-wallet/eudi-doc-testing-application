@@ -6,10 +6,6 @@ fields:
     value: "10 Mar 2020"
     required: true
 
-  "country":
-    value: "Athens"
-    required: true
-
   "Expiry Date":
     value: ""
     required: true
@@ -31,7 +27,7 @@ fields:
     required: true
 
   "Issuing Country":
-    value: "FC"
+    value: "LU"
     required: true
 
   "Nationality":

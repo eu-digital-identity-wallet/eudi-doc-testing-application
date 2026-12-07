@@ -13,6 +13,8 @@ import eu.europa.eudi.utils.config.EnvDataConfig;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.android.AndroidDriver;
+import io.appium.java_client.android.nativekey.AndroidKey;
+import io.appium.java_client.android.nativekey.KeyEvent;
 import io.appium.java_client.ios.IOSDriver;
 import org.junit.Assert;
 import org.openqa.selenium.*;
@@ -43,6 +45,7 @@ public class Issuer {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
             driver.runAppInBackground(Duration.ofSeconds(10));
+            test.mobileWebDriverFactory().androidDriver.rotate(ScreenOrientation.PORTRAIT);
             test.envDataConfig();
             String url = test.envDataConfig().getPythonUrl();
             String env = test.envDataConfig().getExecutionEnvironment();
@@ -62,7 +65,7 @@ public class Issuer {
             }
         } else {
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
-            driver.runAppInBackground(Duration.ofSeconds(10));
+//            driver.runAppInBackground(Duration.ofSeconds(10));
             driver.activateApp("com.apple.mobilesafari");
             String url = test.envDataConfig().getPythonUrl();
             driver.get(url);
@@ -110,7 +113,6 @@ public class Issuer {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.IssuerElements.requestCredentialsPageIsDisplayed)).getText();
             Assert.assertEquals(Literals.Issuer.CREDENTIAL_PAGE.label, pageHeader);
-            test.mobileWebDriverFactory().androidDriver.rotate(ScreenOrientation.PORTRAIT);
         } else {
             String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.IssuerElements.requestCredentialsPageIsDisplayed)).getText();
             Assert.assertEquals(Literals.Issuer.CREDENTIAL_PAGE_IOS.label, pageHeader);
@@ -128,6 +130,14 @@ public class Issuer {
     public void clickSubmitButton() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.IssuerElements.clickSubmitButton)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickSubmitButton)).click();
+        }
+    }
+
+    public void clickSubmitButtonIssuer() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(IssuerElements.clickSubmitButtonIssuer)).click();
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickSubmitButton)).click();
         }
@@ -258,7 +268,9 @@ public class Issuer {
     public void clickUseEudiw() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
 
-            String deepLink = "haip-vci://credential_offer?credential_offer=%7B%22credential_issuer%22:%20%22https://issuer.eudiw.dev%22%2C%20%22credential_configuration_ids%22:%20%5B%22eu.europa.ec.eudi.mdl_mdoc%22%5D%2C%20%22grants%22:%20%7B%22authorization_code%22:%20%7B%22issuer_state%22:%20%22ced958d4-c8c6-4763-9e7d-dd8c8b27b256%22%7D%7D%7D";
+            String issuerUrl = test.envDataConfig().getPythonUrl().replaceAll("/+$", "");
+
+            String deepLink = "haip-vci://credential_offer?credential_offer=%7B%22credential_issuer%22:%20%22" + issuerUrl + "%22%2C%20%22credential_configuration_ids%22:%20%5B%22eu.europa.ec.eudi.mdl_mdoc%22%5D%2C%20%22grants%22:%20%7B%22authorization_code%22:%20%7B%22issuer_state%22:%20%22ced958d4-c8c6-4763-9e7d-dd8c8b27b256%22%7D%7D%7D";
 
             if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
 
@@ -366,6 +378,7 @@ public class Issuer {
             if (!elementClicked) {
                 throw new AssertionError("Click FormEu not found after " + maxAttempts + " refreshes and attempts.");
             }
+            driver.context("NATIVE_APP");
         } else {
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
 
@@ -412,8 +425,7 @@ public class Issuer {
             WebElement searchBar = driver.findElement(IssuerElements.clickGivenName);
             searchBar.clear();
             searchBar.sendKeys(givenName);
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(IssuerElements.closeKeyboardForm)).click();
-        } else {
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));        } else {
             String givenNameText = getValueFromYml("testdata/PID/py_issuer_form.yml", "Given Name");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickGivenName)).click();
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
@@ -432,6 +444,7 @@ public class Issuer {
             searchBar.clear();
             searchBar.sendKeys(familyName);
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(IssuerElements.closeKeyboardForm)).click();
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
         } else {
             String familyName = getValueFromYml("testdata/PID/py_issuer_form.yml", "Family Name");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickFamilyName)).click();
@@ -459,6 +472,7 @@ public class Issuer {
             FormYml yml = YmlLoader.load("testdata/PID/py_issuer_form.yml", FormYml.class);
             String birthDate = yml.fields.get("Birth Date").value;
             driver.context("NATIVE_APP");
+
             test.mobileWebDriverFactory().getWait()
                     .until(ExpectedConditions.elementToBeClickable(IssuerElements.clickBirthDate))
                     .click();
@@ -468,19 +482,20 @@ public class Issuer {
             int targetMonth = Integer.parseInt(p[1]);
             String day = String.valueOf(Integer.parseInt(p[2]));
 
+// 1. Click the month/year toggle button (UPDATED LOCATOR)
             try {
-                driver.findElement(By.id("android:id/date_picker_header_year")).click();
+                driver.findElement(By.id("com.android.chrome:id/month_navigation_fragment_toggle")).click();
             } catch (Exception e) {
-                driver.findElement(By.xpath("//*[contains(@resource-id,'date_picker_header_year')]")).click();
+                driver.findElement(By.xpath("//*[contains(@resource-id,'month_navigation_fragment_toggle')]")).click();
             }
 
             selectYearScrollUp(driver, year);
 
-            By nextBtn = By.id("android:id/next");
-            By prevBtn = By.id("android:id/prev");
+// 2. Next/Previous month buttons (UPDATED LOCATORS)
+            By nextBtn = By.id("com.android.chrome:id/month_navigation_next");
+            By prevBtn = By.id("com.android.chrome:id/month_navigation_previous");
 
             int currentMonth = LocalDate.now().getMonthValue();
-
             int diff = 3 - currentMonth;
 
             WebDriverWait calendarWait = new WebDriverWait(driver, Duration.ofSeconds(5));
@@ -493,11 +508,12 @@ public class Issuer {
                     calendarWait.until(ExpectedConditions.elementToBeClickable(prevBtn));
                 }
             }
-            driver.findElement(By.xpath("//android.view.View[@text='" + day + "']")).click();
 
-            test.mobileWebDriverFactory().getWait()
-                    .until(ExpectedConditions.elementToBeClickable(IssuerElements.chooseSet))
-                    .click();
+// 3. Select the day (UPDATED LOCATOR: TextView instead of View)
+            driver.findElement(By.xpath("//android.widget.TextView[@text='" + day + "']")).click();
+
+// 4. Confirm selection (Optional: Click OK if needed)
+            driver.findElement(By.id("com.android.chrome:id/confirm_button")).click();
 
         } else {
             WebDriverWait wait = test.mobileWebDriverFactory().getWait();
@@ -553,7 +569,7 @@ public class Issuer {
             WebElement searchBar = driver.findElement(IssuerElements.enterDocumentNumber);
             searchBar.clear();
             searchBar.sendKeys("1234");
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.IssuerElements.closeKeyboardBefore03)).click();
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.enterDocumentNumber)).click();
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
@@ -568,33 +584,33 @@ public class Issuer {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
 
             AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
-
-            FormYml yml = YmlLoader.load("testdata/mDL/py_issuer_authorization.yml", FormYml.class);
-
-            String issueDate = yml.fields.get("Issue Date").value;
+            FormYml yml = YmlLoader.load("testdata/PID/py_issuer_form.yml", FormYml.class);
+            String birthDate = yml.fields.get("Birth Date").value;
+            driver.context("NATIVE_APP");
 
             test.mobileWebDriverFactory().getWait()
-                    .until(ExpectedConditions.elementToBeClickable(
-                            eu.europa.eudi.elements.android.IssuerElements.clickIssueDate))
+                    .until(ExpectedConditions.elementToBeClickable(IssuerElements.clickIssueDate))
                     .click();
 
-            String[] p = issueDate.split("-");
+            String[] p = birthDate.split("-");
             String year = p[0];
+            int targetMonth = Integer.parseInt(p[1]);
             String day = String.valueOf(Integer.parseInt(p[2]));
 
+// 1. Click the month/year toggle button (UPDATED LOCATOR)
             try {
-                driver.findElement(By.id("android:id/date_picker_header_year")).click();
+                driver.findElement(By.id("com.android.chrome:id/month_navigation_fragment_toggle")).click();
             } catch (Exception e) {
-                driver.findElement(By.xpath("//*[contains(@resource-id,'date_picker_header_year')]")).click();
+                driver.findElement(By.xpath("//*[contains(@resource-id,'month_navigation_fragment_toggle')]")).click();
             }
 
             selectYearScrollUp(driver, year);
 
-            By nextBtn = By.id("android:id/next");
-            By prevBtn = By.id("android:id/prev");
+// 2. Next/Previous month buttons (UPDATED LOCATORS)
+            By nextBtn = By.id("com.android.chrome:id/month_navigation_next");
+            By prevBtn = By.id("com.android.chrome:id/month_navigation_previous");
 
             int currentMonth = LocalDate.now().getMonthValue();
-
             int diff = 3 - currentMonth;
 
             WebDriverWait calendarWait = new WebDriverWait(driver, Duration.ofSeconds(5));
@@ -607,11 +623,12 @@ public class Issuer {
                     calendarWait.until(ExpectedConditions.elementToBeClickable(prevBtn));
                 }
             }
-            driver.findElement(By.xpath("//android.view.View[@text='" + day + "']")).click();
 
-            test.mobileWebDriverFactory().getWait()
-                    .until(ExpectedConditions.elementToBeClickable(IssuerElements.chooseSet))
-                    .click();
+// 3. Select the day (UPDATED LOCATOR: TextView instead of View)
+            driver.findElement(By.xpath("//android.widget.TextView[@text='" + day + "']")).click();
+
+// 4. Confirm selection (Optional: Click OK if needed)
+            driver.findElement(By.id("com.android.chrome:id/confirm_button")).click();
 
         } else {
             WebDriverWait wait = test.mobileWebDriverFactory().getWait();
@@ -654,26 +671,35 @@ public class Issuer {
 
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
-            FormYml yml = YmlLoader.load("testdata/mDL/py_issuer_authorization.yml", FormYml.class);
-            String expiryDate = yml.fields.get("Expiry Date").value;
+            FormYml yml = YmlLoader.load("testdata/PID/py_issuer_form.yml", FormYml.class);
+            String birthDate = yml.fields.get("Birth Date").value;
+            driver.context("NATIVE_APP");
+
             test.mobileWebDriverFactory().getWait()
-                    .until(ExpectedConditions.elementToBeClickable(
-                            eu.europa.eudi.elements.android.IssuerElements.clickExpiryDate))
+                    .until(ExpectedConditions.elementToBeClickable(IssuerElements.clickExpiryDate))
                     .click();
-            String[] p = expiryDate.split("-");
+
+            String[] p = birthDate.split("-");
             String year = p[0];
+            int targetMonth = Integer.parseInt(p[1]);
             String day = String.valueOf(Integer.parseInt(p[2]));
+
+// 1. Click the month/year toggle button (UPDATED LOCATOR)
             try {
-                driver.findElement(By.id("android:id/date_picker_header_year")).click();
+                driver.findElement(By.id("com.android.chrome:id/month_navigation_fragment_toggle")).click();
             } catch (Exception e) {
-                driver.findElement(By.xpath("//*[contains(@resource-id,'date_picker_header_year')]")).click();
+                driver.findElement(By.xpath("//*[contains(@resource-id,'month_navigation_fragment_toggle')]")).click();
             }
+
             selectYearScrollUp(driver, year);
 
-            By nextBtn = By.id("android:id/next");
-            By prevBtn = By.id("android:id/prev");
+// 2. Next/Previous month buttons (UPDATED LOCATORS)
+            By nextBtn = By.id("com.android.chrome:id/month_navigation_next");
+            By prevBtn = By.id("com.android.chrome:id/month_navigation_previous");
+
             int currentMonth = LocalDate.now().getMonthValue();
             int diff = 3 - currentMonth;
+
             WebDriverWait calendarWait = new WebDriverWait(driver, Duration.ofSeconds(5));
             for (int i = 0; i < Math.abs(diff); i++) {
                 if (diff > 0) {
@@ -684,10 +710,12 @@ public class Issuer {
                     calendarWait.until(ExpectedConditions.elementToBeClickable(prevBtn));
                 }
             }
-            driver.findElement(By.xpath("//android.view.View[@text='" + day + "']")).click();
-            test.mobileWebDriverFactory().getWait()
-                    .until(ExpectedConditions.elementToBeClickable(IssuerElements.chooseSet))
-                    .click();
+
+// 3. Select the day (UPDATED LOCATOR: TextView instead of View)
+            driver.findElement(By.xpath("//android.widget.TextView[@text='" + day + "']")).click();
+
+// 4. Confirm selection (Optional: Click OK if needed)
+            driver.findElement(By.id("com.android.chrome:id/confirm_button")).click();
         } else {
             WebDriverWait wait = test.mobileWebDriverFactory().getWait();
             wait.until(ExpectedConditions.elementToBeClickable(
@@ -725,7 +753,39 @@ public class Issuer {
 
     public void clickSubmit() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.IssuerElements.clickSubmit)).click();
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+
+            if (!"NATIVE_APP".equals(driver.getContext())) {
+                driver.context("NATIVE_APP");
+            }
+
+            By locator = eu.europa.eudi.elements.android.IssuerElements.clickSubmit;
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
+
+            for (int i = 0; i < 5; i++) {
+                try {
+                    WebElement el = driver.findElement(locator);
+                    if (el.isDisplayed() && el.isEnabled()) {
+                        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
+                        test.mobileWebDriverFactory().getWait()
+                                .until(ExpectedConditions.elementToBeClickable(locator))
+                                .click();
+                        return;
+                    }
+                } catch (Exception ignored) {
+                    // not present yet — scroll and retry
+                }
+                try {
+                    MobileActionsUtils.slowScroll();
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
+            test.mobileWebDriverFactory().getWait()
+                    .until(ExpectedConditions.elementToBeClickable(locator))
+                    .click();
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickSubmit)).click();
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
@@ -761,19 +821,60 @@ public class Issuer {
                 driver.perform(Collections.singletonList(swipe));
             }
         } else {
-            int i = 1;
-            while (i < 1) {
-                IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
-                Map<String, Object> params = new HashMap<>();
-                params.put("direction", "up");
-                driver.executeScript("mobile: swipe", params);
-                i++;
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            for (int i = 0; i < 3; i++) {
+                Dimension size = driver.manage().window().getSize();
+                int startX = size.width / 2;
+                int startY = (int) (size.height * 0.6);
+                int endY = (int) (size.height * 0.5);
+                PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+                Sequence swipe = new Sequence(finger, 1);
+                swipe.addAction(finger.createPointerMove(Duration.ofMillis(0), PointerInput.Origin.viewport(), startX, startY));
+                swipe.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+                swipe.addAction(new Pause(finger, Duration.ofMillis(500)));
+                swipe.addAction(finger.createPointerMove(Duration.ofMillis(250), PointerInput.Origin.viewport(), startX, endY));
+                swipe.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+                driver.perform(Collections.singletonList(swipe));
             }
-
         }
     }
 
     public void scrollUntilFindSubmit() throws InterruptedException {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
+
+            By submitLocator = eu.europa.eudi.elements.android.IssuerElements.clickSubmit;
+
+            for (int i = 0; i < 5; i++) {
+                try {
+                    WebElement submitElement = driver.findElement(submitLocator);
+                    if (submitElement.isDisplayed()) {
+                        break;
+                    }
+                } catch (Exception e) {
+                    // not present yet — scroll and retry
+                }
+                MobileActionsUtils.slowScroll();
+            }
+
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
+        } else {
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            int i = 1;
+            while (i < 5) {
+                WebElement scrollView = driver.findElement(AppiumBy.className("XCUIElementTypeScrollView"));
+                String elementId = ((RemoteWebElement) scrollView).getId();
+                Map<String, Object> params = new HashMap<>();
+                params.put("direction", "up");
+                params.put("element", elementId);
+                driver.executeScript("mobile: swipe", params);
+                i++;
+            }
+        }
+    }
+
+    public void scrollUntilFindConfirm() throws InterruptedException {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
             driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
@@ -822,7 +923,7 @@ public class Issuer {
         } else {
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
             int i = 1;
-            while (i < 6) {
+            while (i < 10) {
                 WebElement scrollView = driver.findElement(AppiumBy.className("XCUIElementTypeScrollView"));
                 String elementId = ((RemoteWebElement) scrollView).getId();
                 Map<String, Object> params = new HashMap<>();
@@ -888,6 +989,7 @@ public class Issuer {
                     AppiumBy.androidUIAutomator("resourceId(\"content\")"),
                     AppiumBy.androidUIAutomator("new UiSelector().text(\"Mandatory Information\")")
             };
+
 
             int maxAttempts = 5;
             int attempt = 0;
@@ -1071,7 +1173,119 @@ public class Issuer {
         }
     }
 
+    private boolean refreshViaChromeJs(AndroidDriver driver) {
+        String originalContext = driver.getContext();
+        try {
+            if (!driver.getContextHandles().contains("WEBVIEW_chrome")) {
+                return false;
+            }
+
+            driver.context("WEBVIEW_chrome");
+
+            Object href = ((JavascriptExecutor) driver).executeScript("return location.href");
+            String url = href == null ? "" : href.toString();
+
+            if (url.isEmpty() || url.startsWith("chrome-native://")) {
+                return false;
+            }
+
+            ((JavascriptExecutor) driver).executeScript("location.reload();");
+            return true;
+
+        } catch (Exception e) {
+            System.out.println("JS reload attempt failed, falling back to native swipe: " + e.getMessage());
+            return false;
+        } finally {
+            try {
+                driver.context(originalContext);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private void performNativeSwipeRefresh(AndroidDriver driver) {
+        Dimension size = driver.manage().window().getSize();
+
+        int centerX = size.width / 2;
+
+        int startY = (int) (size.height * 0.25);
+        int endY = (int) (size.height * 0.70);
+
+        PointerInput finger = new PointerInput(
+                PointerInput.Kind.TOUCH,
+                "finger"
+        );
+
+        Sequence swipe = new Sequence(finger, 1);
+
+        swipe.addAction(
+                finger.createPointerMove(
+                        Duration.ZERO,
+                        PointerInput.Origin.viewport(),
+                        centerX,
+                        startY
+                )
+        );
+
+        swipe.addAction(
+                finger.createPointerDown(
+                        PointerInput.MouseButton.LEFT.asArg()
+                )
+        );
+
+        swipe.addAction(
+                finger.createPointerMove(
+                        Duration.ofMillis(800),
+                        PointerInput.Origin.viewport(),
+                        centerX,
+                        endY
+                )
+        );
+
+        swipe.addAction(
+                finger.createPointerUp(
+                        PointerInput.MouseButton.LEFT.asArg()
+                )
+        );
+
+        driver.perform(Collections.singletonList(swipe));
+    }
+
     public void issuePID(String credential) throws InterruptedException {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().androidDriver.rotate(ScreenOrientation.PORTRAIT);
+        }
+        if ("credential offer".equalsIgnoreCase(issuanceMethod)) {
+        selectCountryOfOrigin();
+        clickFormEu();
+        scrollUntilFindSubmit();
+        clickSubmit();
+        }
+        formIsDisplayed();
+        chooseBirthDate();
+        enterFamilyName();
+        enterGivenName();
+        scrollUntilCountryCodePid();
+        enterCountryCode();
+        scrollUntilCountry();
+        enterCountry();
+        scrollUntilFindConfirm();
+        clickConfirm();
+        authorizeIsDisplayed();
+        if ("PID (SD-JWT)".equalsIgnoreCase(credential)) {
+            if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_issuer_authorization_sd_jwt_android.yml");
+            } else {
+                verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_issuer_authorization_sd_jwt.yml");
+            }
+        } else {
+            verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_issuer_authorization.yml");
+        }
+        scrollUntilAuthorize();
+        clickAuthorize();
+    }
+
+    public void issuePIDFromCross(String credential) throws InterruptedException {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobileWebDriverFactory().androidDriver.rotate(ScreenOrientation.PORTRAIT);
         }
@@ -1087,7 +1301,7 @@ public class Issuer {
         enterCountryCode();
         scrollUntilCountry();
         enterCountry();
-        scrollUntilFindSubmit();
+        scrollUntilFindConfirm();
         clickConfirm();
         authorizeIsDisplayed();
         if ("PID (SD-JWT)".equalsIgnoreCase(credential)) {
@@ -1128,7 +1342,7 @@ public class Issuer {
             WebElement field = driver.findElement(eu.europa.eudi.elements.android.IssuerElements.clientIdLoyalty);
             field.clear();
             field.sendKeys(clientId);
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.IssuerElements.closeKeyboardForm)).click();
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
         } else {
             String clientId = getValueFromYml("testdata/Loyalty/py_issuer_form.yml", "Client Id");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clientIdLoyalty)).click();
@@ -1147,7 +1361,7 @@ public class Issuer {
             WebElement field = driver.findElement(eu.europa.eudi.elements.android.IssuerElements.companyLoyalty);
             field.clear();
             field.sendKeys(company);
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.IssuerElements.closeKeyboardForm)).click();
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
         } else {
             String company = getValueFromYml("testdata/Loyalty/py_issuer_form.yml", "Company");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.companyLoyalty)).click();
@@ -1166,7 +1380,7 @@ public class Issuer {
             WebElement field = driver.findElement(eu.europa.eudi.elements.android.IssuerElements.familyNameLoyalty);
             field.clear();
             field.sendKeys(familyNameLoyalty);
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.IssuerElements.closeKeyboardForm)).click();
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
         } else {
             String familyNameLoyalty = getValueFromYml("testdata/Loyalty/py_issuer_form.yml", "Family Name");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.familyNameLoyalty)).click();
@@ -1185,7 +1399,7 @@ public class Issuer {
             WebElement field = driver.findElement(eu.europa.eudi.elements.android.IssuerElements.givenNameLoyalty);
             field.clear();
             field.sendKeys(givenNameLoyalty);
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.IssuerElements.closeKeyboardForm)).click();
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
         } else {
             String givenNameLoyalty = getValueFromYml("testdata/Loyalty/py_issuer_form.yml", "Given Name");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.givenNameLoyalty)).click();
@@ -1193,7 +1407,11 @@ public class Issuer {
             WebElement field = driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.givenNameLoyalty);
             field.clear();
             field.sendKeys(givenNameLoyalty);
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickGivenNameText)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.familyNameLoyalty)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.companyLoyalty)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clientIdLoyalty)).click();
+
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickMandatoryInformation)).click();
         }
     }
 
@@ -1333,7 +1551,7 @@ public class Issuer {
         scrollUntilFindSign();
         enterCode();
         scrollUntilFindDate();
-        clickScreen();
+//        clickScreen();
         chooseExpiryDate();
         chooseIssueDate();
         scrollUntilFindName();
@@ -1349,13 +1567,14 @@ public class Issuer {
 
     public void enterGivenNameOnMdl() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
             test.mobileWebDriverFactory().androidDriver.rotate(ScreenOrientation.PORTRAIT);
             String givenNameText = getValueFromYml("testdata/mDL/py_data_on_wallet.yml", "Given name");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.IssuerElements.clickGivenName)).click();
             WebElement givenName = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.IssuerElements.clickGivenName));
             givenName.clear();
             givenName.sendKeys(givenNameText);
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.IssuerElements.closeKeyboardForm)).click();
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
         } else {
             String givenNameText = getValueFromYml("testdata/mDL/py_data_on_wallet.yml", "Given name");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickGivenNameOnMdl)).click();
@@ -1363,18 +1582,19 @@ public class Issuer {
             WebElement givenName = driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.clickGivenNameOnMdl);
             givenName.clear();
             givenName.sendKeys(givenNameText);
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickGivenNameText)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickPortrait)).click();
         }
     }
 
     public void enterFamilyNameOnMdl() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
             String familyName = getValueFromYml("testdata/mDL/py_data_on_wallet.yml", "Family name");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.IssuerElements.clickFamilyName)).click();
             WebElement givenFamily = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.IssuerElements.clickFamilyName));
             givenFamily.clear();
             givenFamily.sendKeys(familyName);
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.IssuerElements.closeKeyboardForm)).click();
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
         } else {
             String familyName = getValueFromYml("testdata/mDL/py_data_on_wallet.yml", "Family name");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickFamilyNameOnMdl)).click();
@@ -1392,7 +1612,7 @@ public class Issuer {
             WebElement searchBar = driver.findElement(IssuerElements.enterCode);
             searchBar.clear();
             searchBar.sendKeys(code);
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(IssuerElements.clickCode)).click();
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
         } else {
             String code = getValueFromYml("testdata/mDL/py_data_on_wallet.yml", "Licence number");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.enterCode)).click();
@@ -1449,7 +1669,7 @@ public class Issuer {
             WebElement searchBar = driver.findElement(IssuerElements.clickCountry);
             searchBar.clear();
             searchBar.sendKeys(country);
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(IssuerElements.clickPlaceOfBirth)).click();
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
         } else {
             String countryText = getValueFromYml("testdata/PID/py_issuer_form.yml", "Place Of Birth.Country");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickCountry)).click();
@@ -1679,7 +1899,7 @@ public class Issuer {
             WebElement searchBar = driver.findElement(IssuerElements.clickCountryCode);
             searchBar.clear();
             searchBar.sendKeys(countryCode);
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(IssuerElements.closeKeyboard)).click();
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
         } else {
             String countryCodeText = getValueFromYml("testdata/PID/py_issuer_form.yml", "Nationality.Country Code");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickCountryCode)).click();
@@ -1713,26 +1933,38 @@ public class Issuer {
     public void scrollUntilFindSubmitIssuer() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+
+            try {
+                driver.hideKeyboard();
+            } catch (Exception e) {
+                // no keyboard open, nothing to hide
+            }
+
             driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(1));
 
             for (int i = 0; i < 5; i++) {
+                boolean displayed = false;
                 try {
-                    WebElement pidElement = driver.findElement(eu.europa.eudi.elements.android.IssuerElements.clickSubmitButton);
-                    if (pidElement.isDisplayed()) {
-                        break;
-                    }
+                    WebElement pidElement = driver.findElement(eu.europa.eudi.elements.android.IssuerElements.clickSubmitButtonIssuer);
+                    displayed = pidElement.isDisplayed();
                 } catch (Exception e) {
-                    driver.findElement(AppiumBy.androidUIAutomator(
-                            "new UiScrollable(new UiSelector().scrollable(true)).scrollForward()"
-                    ));
+                    // not found yet, fall through to scroll
                 }
+
+                if (displayed) {
+                    break;
+                }
+
+                driver.findElement(AppiumBy.androidUIAutomator(
+                        "new UiScrollable(new UiSelector().scrollable(true)).scrollForward()"
+                ));
             }
 
             driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
         } else {
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
             int i = 1;
-            while (i < 8) {
+            while (i < 3) {
                 WebElement scrollView = driver.findElement(AppiumBy.className("XCUIElementTypeScrollView"));
                 String elementId = ((RemoteWebElement) scrollView).getId();
                 Map<String, Object> params = new HashMap<>();
@@ -1876,7 +2108,11 @@ public class Issuer {
             driver.context("NATIVE_APP");
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.walletLink)).click();
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickOpen)).click();
+            if (test.getScenario().getSourceTagNames().contains("@presentation_online")) {
+                test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickOpen)).click();
+            }else{
+                //nothing to do
+            }
         }
     }
 
@@ -1888,7 +2124,7 @@ public class Issuer {
             try {
                 username = waitForVisibleAcrossContexts(driver,
                         IssuerElements.clickUsername, IssuerElements.usernameWeb,
-                        Duration.ofSeconds(2000));
+                        Duration.ofSeconds(1000));
             } catch (TimeoutException e) {
                 System.out.println("Contexts at failure: " + driver.getContextHandles());
                 System.out.println("Page source:\n" + driver.getPageSource());
@@ -1898,14 +2134,13 @@ public class Issuer {
             username.sendKeys("tneal"); // or wherever the value comes from
             WebElement password = waitForVisibleAcrossContexts(driver,
                     IssuerElements.clickPassword, IssuerElements.passwordWeb,
-                    Duration.ofSeconds(2000));
+                    Duration.ofSeconds(1000));
             password.click();
             password.sendKeys("password");
 
-            WebElement submit = waitForVisibleAcrossContexts(driver,
+            clickAcrossContexts(driver,
                     IssuerElements.loginSubmit, IssuerElements.loginSubmitWeb,
-                    Duration.ofSeconds(2000));
-            submit.click();
+                    Duration.ofSeconds(1000));
             driver.context("NATIVE_APP"); // reset before continuing native steps
         } else {
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
@@ -2129,7 +2364,7 @@ public class Issuer {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
 // Wait until the NATIVE_APP context exists
-            new WebDriverWait(driver, Duration.ofSeconds(3000))
+            new WebDriverWait(driver, Duration.ofSeconds(2000))
                     .until(d -> driver.getContextHandles().contains("NATIVE_APP"));
 
             driver.context("NATIVE_APP");
@@ -2260,6 +2495,52 @@ public class Issuer {
         });
     }
 
+    public void clickAcrossContexts(AndroidDriver driver,
+                                    By nativeLocator,
+                                    By webLocator,
+                                    Duration timeout) {
+        WebDriverWait wait = new WebDriverWait(driver, timeout);
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                waitForVisibleAcrossContexts(driver, nativeLocator, webLocator, timeout);
+
+                String ctx = driver.getContext();
+                By locator = ctx.equals("NATIVE_APP") ? nativeLocator : webLocator;
+
+                // Re-find fresh to avoid stale references, and wait until clickable
+                WebElement fresh = new WebDriverWait(driver, Duration.ofSeconds(10))
+                        .until(ExpectedConditions.elementToBeClickable(locator));
+
+                // Bring into view (Appium WebView does NOT auto-scroll before click)
+                try {
+                    ((JavascriptExecutor) driver).executeScript(
+                            "arguments[0].scrollIntoView({block: 'center', behavior: 'auto'});",
+                            fresh);
+                } catch (Exception ignored) {
+                }
+
+                try {
+                    fresh.click();
+                    return;
+                } catch (Exception ignored) {
+                    // fall through to JS click
+                }
+
+                ((JavascriptExecutor) driver).executeScript(
+                        "arguments[0].click();", fresh);
+                return;
+            } catch (Exception e) {
+                System.out.println("DEBUG clickAcrossContexts attempt " + (attempt + 1)
+                        + " failed: " + e.getMessage()
+                        + " contexts=" + driver.getContextHandles()
+                        + " current=" + driver.getContext());
+                if (attempt == 2) {
+                    throw e;
+                }
+            }
+        }
+    }
+
     public void safeScrollForwardAndBack(AndroidDriver driver) {
         try {
             driver.findElement(AppiumBy.androidUIAutomator(
@@ -2273,8 +2554,39 @@ public class Issuer {
 
     public void selectMdlPythonIssuer() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.selectMDLPythonCredential)).click();
-        } else {
+            AndroidDriver driver =
+                    (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+
+            String nativeContext = driver.getContext();
+
+            try {
+                // Switch to Chrome WebView
+                for (int i = 0; i < 20; i++) {
+                    if (driver.getContextHandles().contains("WEBVIEW_chrome")) {
+                        driver.context("WEBVIEW_chrome");
+                        break;
+                    }
+                }
+
+                // Locate PID (MSO Mdoc) checkbox by its HTML attributes
+                WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+                WebElement checkbox = wait.until(
+                        ExpectedConditions.visibilityOfElementLocated(
+                                By.cssSelector(
+                                        "input[name='eu.europa.ec.eudi.mdl_mdoc']"
+                                )
+                        )
+                );
+
+                if (!checkbox.isSelected()) {
+                    checkbox.click();
+                }
+
+            } finally {
+                // Return to the original context
+                driver.context(nativeContext);
+            }        } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.selectMDLPython)).click();
 
         }
@@ -2282,7 +2594,25 @@ public class Issuer {
 
     public void selectPidPythonIssuer() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.selectPIDPythonCredential)).click();
+            AndroidDriver driver =
+                    (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+
+            try {
+                // Find the checkbox in whichever WEBVIEW context contains it
+                WebElement checkbox = findInWebViews(
+                        driver,
+                        By.cssSelector("input[name='eu.europa.ec.eudi.pid_mdoc']"),
+                        Duration.ofSeconds(30)
+                );
+
+                if (!checkbox.isSelected()) {
+                    checkbox.click();
+                }
+
+            } finally {
+                // Return to the original context
+                driver.context("NATIVE_APP");
+            }
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.selectPIDPython)).click();
 
@@ -2291,21 +2621,34 @@ public class Issuer {
 
     public void scrollUntilMdlIssuer() throws InterruptedException {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            AndroidDriver driver =
+                    (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
 
-            WebElement element = null;
+            String nativeContext = driver.getContext();
 
-            for (int i = 0; i < 80; i++) {
-                try {
-                    element = driver.findElement(WalletElements.selectMDLPythonCredential);
-
-                    if (element.isDisplayed() && element.isEnabled()) {
+            try {
+                // Switch to Chrome WebView
+                for (int i = 0; i < 20; i++) {
+                    if (driver.getContextHandles().contains("WEBVIEW_chrome")) {
+                        driver.context("WEBVIEW_chrome");
                         break;
                     }
-
-                } catch (Exception ignored) {
-                    MobileActionsUtils.slowScroll();
                 }
+
+                // Locate PID (MSO Mdoc) checkbox by its HTML attributes
+                WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+                WebElement checkbox = wait.until(
+                        ExpectedConditions.visibilityOfElementLocated(
+                                By.cssSelector(
+                                        "input[name='eu.europa.ec.eudi.mdl_mdoc']"
+                                )
+                        )
+                );
+
+            } finally {
+                // Return to the original context
+                driver.context(nativeContext);
             }
         } else {
             envDataConfig = new EnvDataConfig();
@@ -2329,20 +2672,50 @@ public class Issuer {
 
     public void scrollUntilPidSDJWTIssuer() throws InterruptedException {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+
             AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
-            WebElement element = null;
 
-            for (int i = 0; i < 80; i++) {
+            By locator = By.cssSelector("input[name='eu.europa.ec.eudi.pid_vc_sd_jwt']");
+
+            try {
+                WebElement element;
+                boolean isWeb = true;
                 try {
-                    element = driver.findElement(WalletElements.selectPIDSDJWTPythonCredential);
-
-                    if (element.isDisplayed() && element.isEnabled()) {
-                        break;
-                    }
-
-                } catch (Exception ignored) {
-                    MobileActionsUtils.slowScroll();
+                    element = findInWebViews(driver, locator, Duration.ofSeconds(60));
+                } catch (TimeoutException webTimeout) {
+                    // Fallback: the issuer HTML is also exposed as native elements
+                    System.out.println("Not found in any WEBVIEW, falling back to native locator...");
+                    driver.context("NATIVE_APP");
+                    element = new WebDriverWait(driver, Duration.ofSeconds(30))
+                            .until(ExpectedConditions.visibilityOfElementLocated(IssuerElements.pidSDJWTIssuer));
+                    isWeb = false;
                 }
+
+                if (isWeb) {
+                    // Scroll to element
+                    ((JavascriptExecutor) driver).executeScript(
+                            "arguments[0].scrollIntoView({block: 'center', behavior: 'auto'});",
+                            element
+                    );
+
+                    // Click element
+                    new WebDriverWait(driver, Duration.ofSeconds(10))
+                            .until(ExpectedConditions.elementToBeClickable(locator))
+                            .click();
+                } else {
+                    element.click();
+                }
+
+            } catch (Exception e) {
+                System.out.println("DEBUG scrollUntilPidIssuer failed. contexts=" + driver.getContextHandles() + " current=" + driver.getContext());
+                try {
+                    String body = (String) ((JavascriptExecutor) driver).executeScript(
+                            "return document.body ? document.body.innerHTML.substring(0, 3000) : 'no body'");
+                    System.out.println("DEBUG page body: " + body);
+                } catch (Exception ignored) {}
+                throw e;
+            } finally {
+                driver.context("NATIVE_APP");
             }
         } else {
             envDataConfig = new EnvDataConfig();
@@ -2364,24 +2737,116 @@ public class Issuer {
         }
     }
 
-    public void scrollUntilPidIssuer() throws InterruptedException {
-        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
-            WebElement element = null;
+    private WebElement findInWebViews(AndroidDriver driver, By locator, Duration timeout) {
+        WebDriverWait wait = new WebDriverWait(driver, timeout);
 
-            for (int i = 0; i < 80; i++) {
+        // Wait until at least one WEBVIEW context is available
+        wait.until(d -> {
+            for (String ctx : driver.getContextHandles()) {
+                if (ctx.startsWith("WEBVIEW")) return true;
+            }
+            return false;
+        });
+
+        // Poll EVERY WEBVIEW context until the element shows up.
+        // The issuer page can live in WEBVIEW_chrome OR WEBVIEW_Terrace
+        // depending on where it got rendered.
+        return wait.until(d -> {
+            for (String ctx : driver.getContextHandles()) {
+                if (!ctx.startsWith("WEBVIEW")) continue;
                 try {
-                    element = driver.findElement(WalletElements.selectPIDPythonCredential);
-
-                    if (element.isDisplayed() && element.isEnabled()) {
-                        break;
+                    driver.context(ctx);
+                    List<WebElement> found = driver.findElements(locator);
+                    if (!found.isEmpty()) {
+                        System.out.println("Found element in context: " + ctx);
+                        return found.get(0);
                     }
-
                 } catch (Exception ignored) {
-                    MobileActionsUtils.slowScroll();
+                    // context not attached yet — try next one
                 }
             }
-        } else {
+            return null;
+        });
+    }
+
+    public void scrollUntilPidIssuer() throws InterruptedException {
+
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+
+            By locator = By.cssSelector("input[name='eu.europa.ec.eudi.pid_mdoc']");
+
+            try {
+                // Wait for WEBVIEW context and switch to it
+                String webviewContext = new WebDriverWait(driver, Duration.ofSeconds(30))
+                        .until(d -> driver.getContextHandles().stream()
+                                .filter(ctx -> ctx.startsWith("WEBVIEW"))
+                                .findFirst()
+                                .orElse(null));
+
+                driver.context(webviewContext);
+
+                System.out.println("DEBUG Switched to context: " + driver.getContext());
+
+                // Wait until the web page is fully loaded
+                new WebDriverWait(driver, Duration.ofSeconds(30))
+                        .until(d -> "complete".equals(
+                                ((JavascriptExecutor) driver)
+                                        .executeScript("return document.readyState")));
+
+                WebElement element;
+                boolean isWeb = true;
+
+                try {
+                    element = findInWebViews(driver, locator, Duration.ofSeconds(60));
+
+                } catch (TimeoutException webTimeout) {
+                    System.out.println("Not found in any WEBVIEW, falling back to native locator...");
+
+                    driver.context("NATIVE_APP");
+
+                    element = new WebDriverWait(driver, Duration.ofSeconds(30))
+                            .until(ExpectedConditions.visibilityOfElementLocated(
+                                    IssuerElements.pidMsoMdocIssuer));
+
+                    isWeb = false;
+                }
+
+                if (isWeb) {
+                    // Scroll to element
+                    ((JavascriptExecutor) driver).executeScript(
+                            "arguments[0].scrollIntoView({block: 'center', behavior: 'auto'});",
+                            element
+                    );
+
+                    // Click element
+                    new WebDriverWait(driver, Duration.ofSeconds(10))
+                            .until(ExpectedConditions.elementToBeClickable(locator))
+                            .click();
+
+                } else {
+                    element.click();
+                }
+
+            } catch (Exception e) {
+                System.out.println("DEBUG scrollUntilPidIssuer failed. contexts="
+                        + driver.getContextHandles() + " current=" + driver.getContext());
+
+                try {
+                    if (driver.getContext().startsWith("WEBVIEW")) {
+                        String body = (String) ((JavascriptExecutor) driver).executeScript(
+                                "return document.body ? document.body.innerHTML.substring(0, 3000) : 'no body'");
+
+                        System.out.println("DEBUG page body: " + body);
+                    }
+                } catch (Exception ignored) {}
+
+                throw e;
+
+            } finally {
+                driver.context("NATIVE_APP");
+            }
+    } else {
             envDataConfig = new EnvDataConfig();
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
             for (int i = 0; i < 9; i++) {
@@ -2403,20 +2868,18 @@ public class Issuer {
 
     public void clickUseEudiwPid() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-            String deepLink = "haip-vci://credential_offer?credential_offer=%7B%22credential_issuer%22:%20%22https://issuer.eudiw.dev%22%2C%20%22credential_configuration_ids%22:%20%5B%22eu.europa.ec.eudi.pid_mdoc%22%5D%2C%20%22grants%22:%20%7B%22authorization_code%22:%20%7B%22issuer_state%22:%20%22ced958d4-c8c6-4763-9e7d-dd8c8b27b256%22%7D%7D%7D";
+            String issuerUrl = test.envDataConfig().getPythonUrl().replaceAll("/+$", "");
 
-            if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String deepLink = "haip-vci://credential_offer?credential_offer=%7B%22credential_issuer%22:%20%22"
+                    + issuerUrl
+                    + "%22%2C%20%22credential_configuration_ids%22:%20%5B%22eu.europa.ec.eudi.pid_mdoc%22%5D%2C%20%22grants%22:%20%7B%22authorization_code%22:%20%7B%22issuer_state%22:%20%22ced958d4-c8c6-4763-9e7d-dd8c8b27b256%22%7D%7D%7D";
 
-                AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
-
-                driver.executeScript("mobile: deepLink", ImmutableMap.of(
-                        "url", deepLink,
-                        "package", test.envDataConfig().getAppiumAndroidAppPackage()
-                ));
-
-                System.out.println("Deep link executed on Android");
-
-            }
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            driver.executeScript("mobile: deepLink", ImmutableMap.of(
+                    "url", deepLink,
+                    "package", test.envDataConfig().getAppiumAndroidAppPackage()
+            ));
+            System.out.println("Deep link executed on Android");
         } else {
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
             driver.context("NATIVE_APP");
@@ -2426,7 +2889,9 @@ public class Issuer {
 
     public void clickUseEudiwPidDeferred() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-            String deepLink = "haip-vci://credential_offer?credential_offer=%7B%22credential_issuer%22:%20%22https://issuer.eudiw.dev%22%2C%20%22credential_configuration_ids%22:%20%5B%22eu.europa.ec.eudi.pid_mdoc_deferred%22%5D%2C%20%22grants%22:%20%7B%22authorization_code%22:%20%7B%22issuer_state%22:%20%2283c32b0b-623d-4c26-b079-1baa32a7ff87%22%7D%7D%7D";
+            String issuerUrl = test.envDataConfig().getPythonUrl().replaceAll("/+$", "");
+
+            String deepLink = "haip-vci://credential_offer?credential_offer=%7B%22credential_issuer%22:%20%22" + issuerUrl + "%22%2C%20%22credential_configuration_ids%22:%20%5B%22eu.europa.ec.eudi.pid_mdoc_deferred%22%5D%2C%20%22grants%22:%20%7B%22authorization_code%22:%20%7B%22issuer_state%22:%20%2283c32b0b-623d-4c26-b079-1baa32a7ff87%22%7D%7D%7D";
 
             if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
 
@@ -2449,8 +2914,10 @@ public class Issuer {
 
     public void clickUseEudiwPidSDJWT() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String issuerUrl = test.envDataConfig().getPythonUrl().replaceAll("/+$", "");
+
             String deepLink =
-                    "haip-vci://credential_offer?credential_offer=%7B%22credential_issuer%22:%20%22https://issuer.eudiw.dev%22%2C%20%22credential_configuration_ids%22:%20%5B%22eu.europa.ec.eudi.pid_vc_sd_jwt%22%5D%2C%20%22grants%22:%20%7B%22authorization_code%22:%20%7B%22issuer_state%22:%20%2256c01aa5-3d6f-4983-b376-5e759bbeded6%22%7D%7D%7D";
+                    "haip-vci://credential_offer?credential_offer=%7B%22credential_issuer%22:%20%22" + issuerUrl + "%22%2C%20%22credential_configuration_ids%22:%20%5B%22eu.europa.ec.eudi.pid_vc_sd_jwt%22%5D%2C%20%22grants%22:%20%7B%22authorization_code%22:%20%7B%22issuer_state%22:%20%2256c01aa5-3d6f-4983-b376-5e759bbeded6%22%7D%7D%7D";
             if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
 
                 AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
@@ -2553,11 +3020,31 @@ public class Issuer {
                             if ("credential offer".equalsIgnoreCase(this.issuanceMethod)) {
                                 test.mobile().issuer().issueCredentialsPageIsDisplayed();
                                 test.mobile().issuer().clickWalletLink();
+                                if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                                    test.mobile().wallet().clickContinueNew();
+                                }else{
+                                        test.mobile().wallet().clickContinueNew();
+                                        test.mobile().wallet().continueToTrustSite();
+                                }
+                                if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                                    test.mobile().wallet().createAPin();
+                                }
                                 test.mobile().issuer().viewDataPage();
                                 test.mobile().wallet().clickAddButton();
-                                test.mobile().issuer().signInUser();
-                                test.mobile().issuer().fillLoginForm();
-                            }
+                                if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                                    test.mobile().wallet().clickContinueNew();
+                                IOSDriver driver =
+                                        (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+                                if (!driver.findElements(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isEmpty()
+                                        && driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isDisplayed()) {
+                                    test.mobile().issuer().signInUser();
+                                    test.mobile().issuer().fillLoginForm();
+                                }
+                            }else{
+                                      test.mobile().issuer().signInUser();
+                                      test.mobile().issuer().fillLoginForm();
+                                }
+                                }
                             break;
                         case "cross device":
                             test.mobile().issuer().qrCodeIsDisplayedKotlin();
@@ -2576,8 +3063,19 @@ public class Issuer {
                             test.mobile().wallet().mockQRInject(test.mobile().verifier().getCapturedScreenFile());
                             test.mobile().issuer().viewDataPage();
                             test.mobile().wallet().clickAddButton();
-                            test.mobile().issuer().signInUser();
-                            test.mobile().issuer().fillLoginForm();
+                            if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                                test.mobile().wallet().clickContinueNew();
+                                IOSDriver driver =
+                                        (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+                                if (!driver.findElements(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isEmpty()
+                                        && driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isDisplayed()) {
+                                    test.mobile().issuer().signInUser();
+                                    test.mobile().issuer().fillLoginForm();
+                                }
+                            }else{
+                                test.mobile().issuer().signInUser();
+                                test.mobile().issuer().fillLoginForm();
+                            }
                             break;
                     }
                 } else {
@@ -2593,20 +3091,30 @@ public class Issuer {
                                     test.mobile().issuer().scrollUntilFindSubmitIssuer();
                                     test.mobile().issuer().clickSubmitButton();
                                     test.mobile().issuer().clickUseEudiwPid();
-                                    if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
-                                        test.mobile().issuer().clickOpen();
-                                    }
                                 } else {
                                     test.mobile().issuer().scrollUntilPidSDJWTIssuer();
+                                    if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
                                     test.mobile().issuer().selectPidSDJWTPythonIssuer();
+                                                                        }
                                     test.mobile().issuer().scrollUntilFindSubmitIssuer();
                                     test.mobile().issuer().clickSubmitButton();
                                     test.mobile().issuer().clickUseEudiwPidSDJWT();
-                                    if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
-                                        test.mobile().issuer().clickOpen();
+                                }
+                                if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                                    if (test.mobileWebDriverFactory().getDriverAndroid()
+                                            .findElements(AppiumBy.className("android.widget.EditText"))
+                                            .stream().anyMatch(WebElement::isDisplayed)) {
+
+                                        test.mobile().wallet().createAPin();
                                     }
                                 }
+                                if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                                    test.mobile().wallet().clickOpenNew();
+                                }
                                 test.mobile().wallet().clickAddButton();
+                                if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                                    test.mobile().wallet().clickContinueNew();
+                                }
                                 test.mobile().issuer().issuePID(this.credential);
                             } else {
                                 if ("credential offer".equalsIgnoreCase(this.issuanceMethod)) {
@@ -2619,11 +3127,13 @@ public class Issuer {
                                     test.mobile().issuer().clickSubmitButton();
                                     test.mobile().issuer().clickUseEudiw();
                                     if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
-                                        test.mobile().issuer().clickOpen();
+                                        test.mobile().wallet().clickContinueNew();
                                     }
                                     test.mobile().wallet().clickAddButton();
+                                    if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                                        test.mobile().wallet().clickContinueNew();
+                                    }
                                     test.mobile().issuer().issueMDL();
-
                                 }
                             }
                             break;
@@ -2637,7 +3147,9 @@ public class Issuer {
                                     test.mobile().issuer().selectPidPythonIssuer();
                                 } else {
                                     test.mobile().issuer().scrollUntilPidSDJWTIssuer();
-                                    test.mobile().issuer().selectPidSDJWTPythonIssuer();
+                                    if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                                        test.mobile().issuer().selectPidSDJWTPythonIssuer();
+                                    }
                                 }
                                 test.mobile().issuer().scrollUntilFindSubmitIssuer();
                                 test.mobile().issuer().clickSubmitButton();
@@ -2657,6 +3169,9 @@ public class Issuer {
                                 test.mobile().wallet().mockQRInject(test.mobile().verifier().getCapturedScreenFile());
                                 test.mobile().issuer().viewDataPage();
                                 test.mobile().wallet().clickAddButton();
+                                if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                                    test.mobile().wallet().clickContinueNew();
+                                }
                                 test.mobile().issuer().issuePID(this.credential);
                             } else {
                                 test.mobile().issuer().issuerService();
@@ -2670,6 +3185,7 @@ public class Issuer {
                                 test.mobile().verifier().captureScreen();
                                 test.mobile().wallet().restartApp();
                                 test.mobile().wallet().createAPin();
+                                test.mobile().wallet().homePageIsDisplayed();
                                 test.mobile().wallet().clickOnDocuments();
                                 test.mobile().wallet().clickToAddDocument();
                                 test.mobile().wallet().clickQROption();
@@ -2682,7 +3198,13 @@ public class Issuer {
                                 test.mobile().wallet().mockQRInject(test.mobile().verifier().getCapturedScreenFile());
                                 test.mobile().issuer().viewDataPage();
                                 test.mobile().wallet().clickAddButton();
+                                if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                                    test.mobile().wallet().clickContinueNew();
+                                }
                                 test.mobile().issuer().issueMDL();
+                                if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                                    test.mobile().wallet().clickContinueNew();
+                                }
                                 break;
                             }
                     }
@@ -2697,7 +3219,50 @@ public class Issuer {
 
     private void selectPidSDJWTPythonIssuer() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(WalletElements.selectPIDSDJWTPythonCredential)).click();
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory()
+                    .getDriverAndroid();
+
+            WebDriverWait shortWait = new WebDriverWait(driver, Duration.ofSeconds(5));
+
+            int maxAttempts = 3;
+
+            for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+                try {
+                    shortWait.until(ExpectedConditions.presenceOfElementLocated(
+                            eu.europa.eudi.elements.android.WalletElements.selectPIDSDJWTPython));
+
+                } catch (TimeoutException e) {
+
+                    if (attempt == maxAttempts) {
+                        throw e;
+                    }
+
+                    System.out.println("DEBUG: selectPIDSDJWTPython not found. "
+                            + "Refreshing page. Attempt: " + attempt);
+
+                    String webviewContext = driver.getContextHandles().stream()
+                            .filter(ctx -> ctx.startsWith("WEBVIEW"))
+                            .findFirst()
+                            .orElseThrow(() -> new IllegalStateException("WEBVIEW not found"));
+
+                    driver.context(webviewContext);
+
+                    try {
+                        driver.navigate().refresh();
+                    } finally {
+                        driver.context("NATIVE_APP");
+                    }
+
+                    continue;
+                }
+
+                test.mobileWebDriverFactory().getWait()
+                        .until(ExpectedConditions.elementToBeClickable(
+                                eu.europa.eudi.elements.android.WalletElements.selectPIDSDJWTPython))
+                        .click();
+
+                break;
+            }
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.selectPIDSDJWTPython)).click();
         }
@@ -2738,9 +3303,8 @@ public class Issuer {
             } else if ("PID (SD-JWT)".equalsIgnoreCase(this.credential)) {
                 if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
                     test.mobile().wallet().clickExpandVerificationForSDJWT(issuerType);
-                    test.mobile().wallet().scrollUntilNationality();
                     test.mobile().wallet().clickExpandVerificationDown();
-                    test.mobile().wallet().scrollUntilPlaceOfBirth();
+                    test.mobile().wallet().scrollUntilNationality();
                     test.mobile().wallet().clickExpandVerificationDown();
                     test.mobile().wallet().scrollUpForBirthDateOnPID();
                     test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_data_on_wallet_sdjwt.yml");
@@ -2941,9 +3505,56 @@ public class Issuer {
         }
     }
 
-    public void selectPIDDeferred() {
+    public void selectPIDDeferred() throws InterruptedException {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.presenceOfElementLocated(eu.europa.eudi.elements.android.IssuerElements.selectPIDDeferredPythonCredential)).click();
+            AndroidDriver driver =
+                    (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+
+            String nativeContext = driver.getContext();
+
+            try {
+                String webviewContext = null;
+                for (int i = 0; i < 20 && webviewContext == null; i++) {
+                    for (String ctx : driver.getContextHandles()) {
+                        if (!ctx.startsWith("WEBVIEW")) {
+                            continue;
+                        }
+                        try {
+                            driver.context(ctx);
+                            Object href = ((JavascriptExecutor) driver).executeScript("return location.href");
+                            String url = href == null ? "" : href.toString();
+                            if (!url.isEmpty() && !url.startsWith("chrome-native://")) {
+                                webviewContext = ctx;
+                                break;
+                            }
+                        } catch (Exception e) {
+                            // try next context
+                        }
+                    }
+                    if (webviewContext == null) {
+                        Thread.sleep(500);
+                    }
+                }
+
+                if (webviewContext != null) {
+                    driver.context(webviewContext);
+                }
+
+                WebElement checkbox = new WebDriverWait(driver, Duration.ofSeconds(15)).until(
+                        ExpectedConditions.visibilityOfElementLocated(
+                                By.cssSelector(
+                                        "input[name='eu.europa.ec.eudi.pid_mdoc_deferred']"
+                                )
+                        )
+                );
+
+                if (!checkbox.isSelected()) {
+                    checkbox.click();
+                }
+
+            } finally {
+                driver.context(nativeContext);
+            }
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.presenceOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.selectPIDPythonDeferred)).click();
         }
@@ -2968,16 +3579,127 @@ public class Issuer {
             test.mobile().issuer().clickGenerate();
             test.mobile().issuer().issueCredentialsPageIsDisplayed();
             test.mobile().issuer().clickWalletLink();
+            if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                test.mobile().wallet().clickOpenNew();
+            }
+            if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                test.mobile().wallet().continueToTrustSite();
+            }
         } else {
-            test.mobile().issuer().scrollUntilPidIssuer();
+            if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                test.mobile().issuer().ensureIssuerCredentialsPageInChrome();
+            } else {
+                test.mobile().issuer().scrollUntilPidIssuer();
+            }
             test.mobile().issuer().selectPIDDeferred();
-            test.mobile().issuer().scrollUntilFindSubmitIssuer();
-            test.mobile().issuer().clickSubmitButton();
+            if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                test.mobile().issuer().submitDeferredCredentialSelection();
+            } else {
+                test.mobile().issuer().scrollUntilFindSubmitIssuer();
+                test.mobile().issuer().clickSubmitButton();
+            }
             test.mobile().issuer().qrCodeIsDisplayed();
             test.mobile().issuer().clickUseEudiwPidDeferred();
             if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
-                test.mobile().issuer().clickOpen();
+                test.mobile().wallet().clickOpenNew();
             }
+        }
+    }
+
+    public void ensureIssuerCredentialsPageInChrome() throws InterruptedException {
+        AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+
+        driver.activateApp("com.android.chrome");
+
+        String webviewContext = null;
+        for (int i = 0; i < 20; i++) {
+            if (driver.getContextHandles().contains("WEBVIEW_chrome")) {
+                webviewContext = "WEBVIEW_chrome";
+                break;
+            }
+            Thread.sleep(500);
+        }
+        if (webviewContext == null) {
+            throw new io.appium.java_client.NoSuchContextException(
+                    "WEBVIEW_chrome never attached after launching Chrome directly.");
+        }
+
+        driver.context(webviewContext);
+        try {
+            driver.get(test.envDataConfig().getPythonUrl());
+
+            JavascriptExecutor js = (JavascriptExecutor) driver;
+            new WebDriverWait(driver, Duration.ofSeconds(15)).until(d ->
+                    Boolean.TRUE.equals(js.executeScript("return document.readyState === 'complete'")));
+
+            Object credentialOfferHref = js.executeScript(
+                    "var a = document.querySelector('a[href*=\"credential_offer\"]'); return a ? a.href : null;");
+            if (credentialOfferHref == null) {
+                throw new NoSuchElementException(
+                        "No credential_offer link found on issuer homepage: " + js.executeScript("return location.href"));
+            }
+
+            driver.get(credentialOfferHref.toString());
+
+            new WebDriverWait(driver, Duration.ofSeconds(15)).until(d ->
+                    Boolean.TRUE.equals(js.executeScript("return document.readyState === 'complete'")));
+        } finally {
+            driver.context("NATIVE_APP");
+        }
+    }
+
+    public void submitDeferredCredentialSelection() throws InterruptedException {
+        AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+        String nativeContext = driver.getContext();
+
+        try {
+            String webviewContext = null;
+            for (int i = 0; i < 20 && webviewContext == null; i++) {
+                for (String ctx : driver.getContextHandles()) {
+                    if (!ctx.startsWith("WEBVIEW")) {
+                        continue;
+                    }
+                    try {
+                        driver.context(ctx);
+                        Object href = ((JavascriptExecutor) driver).executeScript("return location.href");
+                        String url = href == null ? "" : href.toString();
+                        if (!url.isEmpty() && !url.startsWith("chrome-native://")) {
+                            webviewContext = ctx;
+                            break;
+                        }
+                    } catch (Exception e) {
+                        // try next context
+                    }
+                }
+                if (webviewContext == null) {
+                    Thread.sleep(500);
+                }
+            }
+            if (webviewContext == null) {
+                throw new io.appium.java_client.NoSuchContextException(
+                        "No navigated WEBVIEW context found for submitting the credential selection.");
+            }
+
+            driver.context(webviewContext);
+
+            JavascriptExecutor js = (JavascriptExecutor) driver;
+
+            String findSubmitExpr = """
+                    (function() {
+                        var btns = [...document.querySelectorAll('button, input[type="submit"]')];
+                        return btns.find(b => (b.innerText || b.value || '').trim().toLowerCase() === 'submit') || null;
+                    })()
+                    """;
+
+            new WebDriverWait(driver, Duration.ofSeconds(15)).until(d ->
+                    js.executeScript("return " + findSubmitExpr) != null);
+
+            js.executeScript("var b = " + findSubmitExpr + "; if (b) { b.scrollIntoView({block:'center'}); }");
+
+            js.executeScript(
+                    "var b = " + findSubmitExpr + "; if (b) { b.click(); return true; } return false;");
+        } finally {
+            driver.context(nativeContext);
         }
     }
 
@@ -2985,8 +3707,10 @@ public class Issuer {
         this.issuerType = issuerType;
         if ("kotlin".equalsIgnoreCase(this.issuerType)) {
             test.mobile().wallet().clickAddButton();
+            if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobile().issuer().signInUser();
             test.mobile().issuer().fillLoginForm();
+            }
         }else{
             test.mobile().wallet().defferedIsDisplayed(issuerType);
         }

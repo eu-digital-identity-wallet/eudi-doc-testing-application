@@ -39,14 +39,9 @@ public class MobileWebDriverFactory {
         System.out.println("Running environment: " + env);
         try {
             if (env.equalsIgnoreCase("browserstack")) {
-                String appUrl = System.getenv("BROWSERSTACK_APP_URL");
                 // --- BrowserStack setup ---
                 UiAutomator2Options options = new UiAutomator2Options();
-//                if (envCI.equalsIgnoreCase("githubactions")) {
-//                    options.setCapability("appium:app", appUrl);
-//                }else{
                 options.setCapability("appium:app", envDataConfig.getAppiumBrowserstackAndroidAppUrl());
-                //  }
                 options.setCapability("appium:deviceName", envDataConfig.getAppiumBrowserstackAndroidDeviceName());
                 options.setCapability("appium:platformVersion", envDataConfig.getAppiumBrowserstackAndroidPlatformVersion());
                 options.setCapability("browserstack.interactiveDebugging", envDataConfig.getAppiumBrowserstackInteractiveDebugging());
@@ -65,6 +60,12 @@ public class MobileWebDriverFactory {
                 Map<String, Object> appiumSettings = new HashMap<>();
                 appiumSettings.put("allowInvisibleElements", true);
                 options.setCapability("appium:settings", appiumSettings);
+                // Start the session in German when the scenario is tagged @GERMAN_LANGUAGE
+                if (test.getScenario().getSourceTagNames().contains("@GERMAN_LANGUAGE")) {
+                    options.setCapability("language", "de");
+                    options.setCapability("locale", "de_DE");
+                    System.out.println("GERMAN_LANGUAGE tag detected - starting Android session in German (de_DE)");
+                }
                 String featureName = test.getScenario().getUri().getPath()
                         .substring(test.getScenario().getUri().getPath().lastIndexOf('/') + 1)
                         .replace(".feature", "");
@@ -150,14 +151,19 @@ public class MobileWebDriverFactory {
                 options.setCapability("browserstack.deviceLogs", true);
                 options.setCapability("browserstack.video", true);
                 options.setCapability("browserstack.appiumLogs", true);
+                // Start the session in German when the scenario is tagged @GERMAN_LANGUAGE
+                // (BrowserStack iOS does not allow changing the device language mid-session).
+                if (test.getScenario().getSourceTagNames().contains("@GERMAN_LANGUAGE")) {
+                    options.setCapability("language", "de");
+                    options.setCapability("locale", "de_DE");
+                    System.out.println("GERMAN_LANGUAGE tag detected - starting iOS session in German (de_DE)");
+                }
                 String featureName = test.getScenario().getUri().getPath()
                         .substring(test.getScenario().getUri().getPath().lastIndexOf('/') + 1)
                         .replace(".feature", "");
                 options.setCapability("name", featureName + " - iOS Test");
                 options.setCapability("feature_name", featureName);
                 options.setCapability("sessionName", featureName);
-//                options.setCapability("includeSafariInWebviews", true);
-//                options.setCapability("waitForQuiescence", true);
                 try {
                     if (envCI.equalsIgnoreCase("githubactions")) {
                         String username = System.getenv("BROWSERSTACK_USERNAME");
@@ -190,13 +196,19 @@ public class MobileWebDriverFactory {
                 caps1.setCapability("noReset", noReset);
                 caps1.setCapability("fullReset", false);
                 caps1.setCapability("app", apkPath1.getAbsolutePath());
-                caps1.setCapability("autoAcceptAlerts", true);
                 caps1.setCapability("usePrebuiltWDA", true);
                 caps1.setCapability("waitForIdleTimeout", 150);
-                caps1.setCapability("autoDismissAlerts", true);
+                caps1.setCapability("autoDismissAlerts", false);
                 caps1.setCapability("newCommandTimeout", 180);
                 caps1.setCapability("includeNonModalElements", true);
                 caps1.setCapability("connectHardwareKeyboard", false);
+                caps1.setCapability("autoAcceptAlerts", false);
+
+                if (test.getScenario().getSourceTagNames().contains("@GERMAN_LANGUAGE")) {
+                    caps1.setCapability("language", "de");
+                    caps1.setCapability("locale", "de_DE");
+                    System.out.println("GERMAN_LANGUAGE tag detected - starting iOS session in German (de_DE)");
+                }
 
                 try {
                     iosDriver = new IOSDriver(new URL(test.envDataConfig().getAppiumUrlIos()), caps1);

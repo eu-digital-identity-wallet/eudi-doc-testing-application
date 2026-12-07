@@ -30,6 +30,10 @@ fields:
     value: "Tyler"
     required: true
 
+#  "Issuing Authority":
+#    value: "GR Administrative authority"
+#    required: true
+
   "Issuing Country":
     value: "GR"
     required: true

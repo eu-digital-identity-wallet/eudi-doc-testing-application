@@ -7,11 +7,12 @@ import eu.europa.eudi.utils.TestSetup;
 import eu.europa.eudi.utils.WaitsActionsUtils;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.android.AndroidDriver;
-import io.appium.java_client.android.nativekey.AndroidKey;
-import io.appium.java_client.android.nativekey.KeyEvent;
 import io.appium.java_client.ios.IOSDriver;
 import org.junit.Assert;
 import org.openqa.selenium.*;
+import org.openqa.selenium.interactions.Pause;
+import org.openqa.selenium.interactions.PointerInput;
+import org.openqa.selenium.interactions.Sequence;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import java.nio.file.Files;
@@ -21,7 +22,10 @@ import java.util.*;
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-
+import java.awt.Robot;
+import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
 import static org.junit.Assert.fail;
 
 public class Verifier {
@@ -86,17 +90,24 @@ public class Verifier {
                     "new UiScrollable(new UiSelector().scrollable(true))" +
                             ".setAsVerticalList()" +
                             ".flingForward()" +
-                            ".setMaxSearchSwipes(50)" +
+                            ".setMaxSearchSwipes(150)" +
                             ".scrollIntoView(new UiSelector().text(\"Next\"))"
             ));
         } else {
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
-            int i = 1;
-            while (i < 5) {
-                Map<String, Object> params = new HashMap<>();
-                params.put("direction", "up");
-                driver.executeScript("mobile: swipe", params);
-                i++;
+            for (int i = 0; i < 2; i++) {
+                Dimension size = driver.manage().window().getSize();
+                int startX = size.width / 2;
+                int startY = (int) (size.height * 0.6);
+                int endY = (int) (size.height * 0.5);
+                PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+                Sequence swipe = new Sequence(finger, 1);
+                swipe.addAction(finger.createPointerMove(Duration.ofMillis(0), PointerInput.Origin.viewport(), startX, startY));
+                swipe.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+                swipe.addAction(new Pause(finger, Duration.ofMillis(500)));
+                swipe.addAction(finger.createPointerMove(Duration.ofMillis(250), PointerInput.Origin.viewport(), startX, endY));
+                swipe.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+                driver.perform(Collections.singletonList(swipe));
             }
         }
     }
@@ -118,49 +129,6 @@ public class Verifier {
             } catch (Exception e) {
                 throw new RuntimeException("Failed to launch Safari", e);
             }
-        }
-    }
-
-    public void insertPIN() {
-        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-            String fullPin = test.envDataConfig().getPin();
-
-            AndroidDriver driver =
-                    (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
-
-            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
-
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
-
-            WebElement pinField = wait.until(
-                    ExpectedConditions.presenceOfElementLocated(
-                            AppiumBy.className("android.widget.EditText")
-                    )
-            );
-            pinField.click();
-            for (char digit : fullPin.toCharArray()) {
-                driver.pressKey(
-                        new KeyEvent(
-                                AndroidKey.valueOf("DIGIT_" + digit)
-                        )
-                );
-            }
-        } else {
-            String fullPin = test.envDataConfig().getPin();
-            char firstDigit = fullPin.charAt(0);
-            char secondDigit = fullPin.charAt(1);
-            char thirdDigit = fullPin.charAt(2);
-            char fourthDigit = fullPin.charAt(3);
-            char fifthDigit = fullPin.charAt(4);
-            char sixthDigit = fullPin.charAt(5);
-            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
-            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
-            driver.findElement(eu.europa.eudi.elements.ios.WalletElements.pinTexfield1Ver).sendKeys(String.valueOf(firstDigit));
-            driver.findElement(eu.europa.eudi.elements.ios.WalletElements.pinTexfield2Ver).sendKeys(String.valueOf(secondDigit));
-            driver.findElement(eu.europa.eudi.elements.ios.WalletElements.pinTexfield3Ver).sendKeys(String.valueOf(thirdDigit));
-            driver.findElement(eu.europa.eudi.elements.ios.WalletElements.pinTexfield4Ver).sendKeys(String.valueOf(fourthDigit));
-            driver.findElement(eu.europa.eudi.elements.ios.WalletElements.pinTexfield5Ver).sendKeys(String.valueOf(fifthDigit));
-            driver.findElement(eu.europa.eudi.elements.ios.WalletElements.pinTexfield6Ver).sendKeys(String.valueOf(sixthDigit));
         }
     }
 
@@ -508,17 +476,17 @@ public class Verifier {
 
     public void selectSpecificAttributesOnVerifier(String credential) {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-                test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(VerifierElements.clickData)).click();
-                test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.selectAttributes)).click();
-                WebElement dropdown = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(VerifierElements.specificAttributes));
-                Dimension dropdownSize = dropdown.getSize();
-                MobileActionsUtils.tapActionOffSet(dropdown, dropdownSize.getWidth() / 2, dropdownSize.getHeight() / 3);
-                test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.clickFormat)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(VerifierElements.clickData)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.selectAttributes)).click();
+            WebElement dropdown = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(VerifierElements.specificAttributes));
+            Dimension dropdownSize = dropdown.getSize();
+            MobileActionsUtils.tapActionOffSet(dropdown, dropdownSize.getWidth() / 2, dropdownSize.getHeight() / 3);
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.clickFormat)).click();
             if ("PID (MSO Mdoc)".equalsIgnoreCase(credential)) {
                 WebElement dropdown2 = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.msoMdoc));
                 Dimension dropdownSize2 = dropdown2.getSize();
                 MobileActionsUtils.tapActionOffSet(dropdown2, dropdownSize2.getWidth() / 2, dropdownSize2.getHeight() / 3);
-            }else{
+            } else {
                 WebElement dropdown2 = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.msoMdoc));
                 Dimension dropdownSize2 = dropdown2.getSize();
                 MobileActionsUtils.tapActionOffSet(dropdown2, dropdownSize2.getWidth() / 2, dropdownSize2.getHeight() * 2 / 3);
@@ -615,7 +583,7 @@ public class Verifier {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.VerifierElements.walletRespondedMdlKotlin)).getText();
             Assert.assertEquals(Literals.Verifier.WALLET_RESPONDED_MDL_KOTLIN.label, pageHeader);
-        }else{
+        } else {
             String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.VerifierElements.walletRespondedMdlKotlin)).getText();
             Assert.assertEquals(Literals.Verifier.WALLET_RESPONDED_MDL_KOTLIN.label, pageHeader);
         }
@@ -636,7 +604,7 @@ public class Verifier {
         test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.clickFormatOnWebForPID)).click();
         if ("PID (MSO Mdoc)".equalsIgnoreCase(credential)) {
             test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.msoMdocOnWebForPID)).click();
-        }else if ("PID (SD-JWT)".equalsIgnoreCase(credential)){
+        } else if ("PID (SD-JWT)".equalsIgnoreCase(credential)) {
             test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.sdJwtOnWebForPID)).click();
         }
     }
@@ -658,6 +626,16 @@ public class Verifier {
                 System.out.println("Could not click attribute " + i + ", continuing...");
             }
         }
+        test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(By.xpath("//button[.//span[normalize-space()='Select']]"))).click();
+    }
+
+    public void selectSpecificAttributesOnWebMdl() {
+        By attributeLocator1 = By.xpath("//label[@for='mat-mdc-checkbox-" + 204 + "-input']");
+        test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(attributeLocator1)).click();
+        By attributeLocator2 = By.xpath("//label[@for='mat-mdc-checkbox-" + 205 + "-input']");
+        test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(attributeLocator2)).click();
+        By attributeLocator3 = By.xpath("//label[@for='mat-mdc-checkbox-" + 206 + "-input']");
+        test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(attributeLocator3)).click();
         test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(By.xpath("//button[.//span[normalize-space()='Select']]"))).click();
     }
 
@@ -815,5 +793,256 @@ public class Verifier {
             String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.VerifierElements.walletRespondedSdJwt)).getText();
             Assert.assertEquals(Literals.Verifier.WALLET_RESPONDED_SDJWT.label, pageHeader);
         }
+    }
+
+    public void clickContinue() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(VerifierElements.clickContinue)).click();
+        } else {
+            //nothing for ios
+        }
+    }
+
+    public void clickViaDcApi() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(VerifierElements.clickViaDcApi)).click();
+    }
+
+    public void verifierAsksPermissionToProceed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.VerifierElements.verifierAsksPermision)).getText();
+            Assert.assertEquals(Literals.Verifier.VERIFIER_ASKS_PERMISION.label, pageHeader);
+        } else {
+            //nothing for ios
+        }
+    }
+
+    public void noAttestationFound() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.VerifierElements.noAttestationFound)).getText();
+            String normalizedPageHeader = pageHeader.replace('’', '\'');
+            String normalizedExpected = Literals.Verifier.NO_ATTESTATION_FOUND.label.replace('’', '\'');
+            Assert.assertEquals(normalizedExpected, normalizedPageHeader);
+        } else {
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.VerifierElements.noAttestationFound)).getText();
+            Assert.assertEquals(Literals.Verifier.NO_ELIGIBLE_IDS_FOUND.label, pageHeader);
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.VerifierElements.clickClose)).click();
+        }
+    }
+
+    public void clickClose() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(VerifierElements.clickClose)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.VerifierElements.clickCloseAfterNoFinding)).click();
+        }
+    }
+
+    public void clickBack() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(VerifierElements.clickBack)).click();
+        } else {
+            //nothing for ios
+        }
+    }
+
+    public void refreshVerifierPage() {
+        String url = test.envDataConfig().getVerifierUrl();
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            Map<String, Object> deepLinkArgs = new HashMap<>();
+            deepLinkArgs.put("url", url);
+            deepLinkArgs.put("package", "com.android.chrome");
+            driver.executeScript("mobile:deepLink", deepLinkArgs);
+        } else {
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            driver.get(url);
+        }
+    }
+
+    public void listedAttestationDetails(String issuerType) {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
+            String pageHeader = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.VerifierElements.credentialType)).getText();
+            if (issuerType.equalsIgnoreCase("Python")) {
+                Assert.assertEquals(Literals.Verifier.CREDENTIAL_TYPE.label, pageHeader);
+            } else {
+                Assert.assertEquals(Literals.Verifier.CREDENTIAL_TYPE_KOTLIN.label, pageHeader);
+            }
+            String pageHeader2 = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.VerifierElements.walletUnit)).getText();
+            Assert.assertEquals(Literals.Verifier.WALLET_UNIT.label, pageHeader2);
+        } else {
+            //nothing for ios
+        }
+    }
+
+    public void clickAgreeAndContinue() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(VerifierElements.agreeAndContinue)).click();
+        } else {
+//nothing for ios
+        }
+    }
+
+    public void openVerifierOnDesktopBrowser() {
+        test.webWebDriverFactory().startWebDriverSession();
+        String url = test.envDataConfig().getVerifierUrl();
+        test.webWebDriverFactory().getDriverWeb().get(url);
+        appOpensSuccessfullyOnWeb();
+    }
+
+    public void startDcApiFlowOnDesktopBrowser(String credential) {
+        selectSpecificAttributesOnWebForPID(credential);
+        scrollUntilNextOnWeb();
+        pidIsDisplayedOnWeb();
+        clickSpecificAttributesButtonForPID();
+        selectSpecificAttributesOnWeb();
+        scrollUntilNextOnWeb();
+        uriMethodIsDisplayed();
+        clickViaDcApiOnWeb();
+        scrollUntilSubmitOnWeb();
+        acceptNativeChromeDialogWithEnterKey();
+    }
+
+    private void acceptNativeChromeDialogWithEnterKey() {
+        try {
+            WebDriver driver = test.webWebDriverFactory().getDriverWeb();
+            driver.manage().window().maximize();
+            Thread.sleep(1500);
+
+            org.openqa.selenium.Point position = driver.manage().window().getPosition();
+            org.openqa.selenium.Dimension size = driver.manage().window().getSize();
+
+            Robot robot = new Robot();
+            robot.mouseMove(position.getX() + size.getWidth() / 2, position.getY() + 10);
+            robot.mousePress(java.awt.event.InputEvent.BUTTON1_DOWN_MASK);
+            robot.mouseRelease(java.awt.event.InputEvent.BUTTON1_DOWN_MASK);
+            Thread.sleep(300);
+
+            robot.keyPress(java.awt.event.KeyEvent.VK_ENTER);
+            robot.keyRelease(java.awt.event.KeyEvent.VK_ENTER);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to accept native Chrome Digital Credentials dialog via Robot", e);
+        }
+    }
+
+    public void captureNativeQrScreenshot() {
+        try {
+            WebDriver driver = test.webWebDriverFactory().getDriverWeb();
+            driver.manage().window().maximize();
+            Thread.sleep(1500);
+
+            org.openqa.selenium.Point position = driver.manage().window().getPosition();
+            org.openqa.selenium.Dimension size = driver.manage().window().getSize();
+            Rectangle windowRect = new Rectangle(position.getX(), position.getY(), size.getWidth(), size.getHeight());
+
+            Robot robot = new Robot();
+            BufferedImage screenCapture = robot.createScreenCapture(windowRect);
+
+            String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+            File screenshotsDir = new File("screenshots");
+            if (!screenshotsDir.exists()) {
+                screenshotsDir.mkdirs();
+            }
+            File destFile = new File(screenshotsDir, timestamp + "_dc_api_qr.png");
+            ImageIO.write(screenCapture, "png", destFile);
+
+            this.capturedScreenFile = destFile;
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to capture native Digital Credentials QR screenshot", e);
+        }
+    }
+
+    public void clickViaDcApiOnWeb() {
+        test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.clickViaDcApiOnWeb)).click();
+    }
+
+    public void scrollUntilDeviceRequest() {
+        IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+        for (int i = 0; i < 15; i++) {
+            Dimension size = driver.manage().window().getSize();
+            int startX = size.width / 2;
+            int startY = (int) (size.height * 0.6);
+            int endY = (int) (size.height * 0.5);
+            PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+            Sequence swipe = new Sequence(finger, 1);
+            swipe.addAction(finger.createPointerMove(Duration.ofMillis(0), PointerInput.Origin.viewport(), startX, startY));
+            swipe.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+            swipe.addAction(new Pause(finger, Duration.ofMillis(500)));
+            swipe.addAction(finger.createPointerMove(Duration.ofMillis(250), PointerInput.Origin.viewport(), startX, endY));
+            swipe.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+            driver.perform(Collections.singletonList(swipe));
+        }
+    }
+
+    public void clickDeviceRequest() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.VerifierElements.clickDeviceRequest)).click();
+    }
+
+    public void chooseSecond() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.VerifierElements.chooseSecond)).click();
+    }
+
+    public void clickMandatoryDataElements() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.VerifierElements.clickMandatoryDataElements)).click();
+    }
+
+    public void scrollUpUntilPid() {
+        IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+
+        Dimension size = driver.manage().window().getSize();
+
+        int startX = size.width / 2;
+        int startY = (int) (size.height * 0.3);
+        int endY = (int) (size.height * 0.8);
+
+        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+
+        for (int i = 0; i < 5; i++) {
+
+            Sequence swipe = new Sequence(finger, 1);
+
+            swipe.addAction(finger.createPointerMove(
+                    Duration.ZERO,
+                    PointerInput.Origin.viewport(),
+                    startX, startY
+            ));
+
+            swipe.addAction(finger.createPointerDown(
+                    PointerInput.MouseButton.LEFT.asArg()
+            ));
+
+            swipe.addAction(finger.createPointerMove(
+                    Duration.ofMillis(700),
+                    PointerInput.Origin.viewport(),
+                    startX, endY
+            ));
+
+            swipe.addAction(finger.createPointerUp(
+                    PointerInput.MouseButton.LEFT.asArg()
+            ));
+
+            driver.perform(Collections.singletonList(swipe));
+
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+    }
+
+    public void clickPersonalId() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.VerifierElements.clickPersonalId)).click();
+    }
+
+    public void verifierResponded() {
+        String pageHeader2 = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.VerifierElements.multipazVerifierResponded)).getText();
+        Assert.assertEquals(Literals.Verifier.VERFIER_RESPONDED.label, pageHeader2);
     }
 }
