@@ -8,6 +8,7 @@ public class VerifierElements {
     public static By clickData = By.xpath("//android.widget.Button[@resource-id=\"mat-expansion-panel-header-2\"]");
     public static By clickNextForVerifier = By.xpath("//android.widget.Button[@text=\"Next\"]");
     public static By chooseWallet = By.xpath("//android.widget.TextView[@text=\"OPEN WITH YOUR WALLET\"]");
+    public static By chooseWalletOnWeb = By.xpath("//span[normalize-space()='OPEN WITH YOUR WALLET']");
     public static By viewDataPage = By.xpath("//android.widget.TextView[@text=\"Issuance request\"]");
     public static By dataSharingRequestPage = By.xpath("//android.widget.TextView[@text=\"Data sharing request\"]");
     public static By appOpensSuccessfully = By.xpath("//android.widget.TextView[@text=\"Define your presentation request\"]");
@@ -42,7 +43,7 @@ public class VerifierElements {
     public static By clickFormatOnWebForMdl = By.xpath("//mat-expansion-panel[.//mat-panel-title[contains(.,'Mobile Driving Licence')]]//div[contains(@class, 'mat-mdc-form-field-infix') and .//mat-label[normalize-space(.)='-- format --']]//div[contains(@class, 'mat-mdc-select-trigger')]");
     public static By clickFormatOnWebForPID = By.xpath("//mat-expansion-panel[.//mat-panel-title[contains(.,'Person Identification Data')]]//div[contains(@class, 'mat-mdc-form-field-infix') and .//mat-label[normalize-space(.)='-- format --']]//div[contains(@class, 'mat-mdc-select-trigger')]");
     public static By msoMdocOnWebForMdl = By.xpath("//mat-option[normalize-space(.)='mso_mdoc']");
-    public static By msoMdocOnWebForPID = By.xpath("//mat-option[normalize-space(.)='mso_mdoc']");
+    public static By msoMdocOnWebForPID = By.xpath("//span[normalize-space()='mso_mdoc']");
     public static By firstAttributeSpecificOnWebForMdl = By.xpath("//mat-option[normalize-space(.)='Specific attributes']");
     public static By firstAttributeSpecificOnWebForPID = By.xpath("//mat-option[normalize-space(.)='Specific attributes']");
     public static By clickSpecificAttributesButtonForMdlOnWeb = By.xpath("//mat-card[.//mat-card-title[contains(.,'Mobile Driving Licence')]]//button[.//span[normalize-space(.)='Select Attributes']]");

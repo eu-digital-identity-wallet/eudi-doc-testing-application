@@ -8,7 +8,8 @@ Feature: EUDIW Web Verifier
 
   @US_RWVCD_TC_01
   Scenario Outline: User generates presentation requests for single and multiple attestations
-    Given the user issues a <credential> attestation using <issuer>
+    Given the user issues a <credential1> attestation using <issuer>
+    Given the user issues a <credential2> attestation using <issuer>
     And the user opens the EUDIW web verifier
     When the user opens the presentation request section
     Then the user sees the presentation request guide
@@ -30,8 +31,8 @@ Feature: EUDIW Web Verifier
     Then the verifier stores the selected options
     And the user selects the next button on multiple attestations
     When the user scans the generated QR code with the EUDI wallet app
-    Then the user's request to the verifier appears in the wallet
+    Then the user's request to the verifier appears in the wallet for multiple
 
     Examples:
-      | credential     | issuer |
-      | PID (MSO Mdoc) | Kotlin |
+      | credential1    | issuer | credential2 |
+      | PID (MSO Mdoc) | Kotlin | mDL (MSO Mdoc) |

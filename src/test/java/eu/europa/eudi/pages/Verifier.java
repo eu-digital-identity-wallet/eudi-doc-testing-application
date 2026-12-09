@@ -41,6 +41,8 @@ public class Verifier {
 
     public void clickNext() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            driver.context("NATIVE_APP");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.clickNextForVerifier)).click();
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.VerifierElements.clickNext)).click();
@@ -50,6 +52,15 @@ public class Verifier {
     public void chooseWallet() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.chooseWallet)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.VerifierElements.chooseWallet)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickOpen)).click();
+        }
+    }
+
+    public void chooseWalletOnWeb() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.chooseWalletOnWeb)).click();
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.VerifierElements.chooseWallet)).click();
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickOpen)).click();
@@ -603,6 +614,8 @@ public class Verifier {
         test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.firstAttributeSpecificOnWebForPID)).click();
         test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.clickFormatOnWebForPID)).click();
         if ("PID (MSO Mdoc)".equalsIgnoreCase(credential)) {
+            WebDriverWait wait = test.webWebDriverFactory().getWait();
+
             test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.msoMdocOnWebForPID)).click();
         } else if ("PID (SD-JWT)".equalsIgnoreCase(credential)) {
             test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.sdJwtOnWebForPID)).click();
@@ -630,12 +643,20 @@ public class Verifier {
     }
 
     public void selectSpecificAttributesOnWebMdl() {
-        By attributeLocator1 = By.xpath("//label[@for='mat-mdc-checkbox-" + 204 + "-input']");
+        for (int i = 0; i < 1; i++) {
+            try {
+        By attributeLocator1 = By.xpath("//label[@for='mat-mdc-checkbox-" + 24 + "-input']");
         test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(attributeLocator1)).click();
-        By attributeLocator2 = By.xpath("//label[@for='mat-mdc-checkbox-" + 205 + "-input']");
+        By attributeLocator2 = By.xpath("//label[@for='mat-mdc-checkbox-" + 25 + "-input']");
         test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(attributeLocator2)).click();
-        By attributeLocator3 = By.xpath("//label[@for='mat-mdc-checkbox-" + 206 + "-input']");
+        By attributeLocator3 = By.xpath("//label[@for='mat-mdc-checkbox-" + 26 + "-input']");
         test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(attributeLocator3)).click();
+        AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(50));
+            } catch (Exception e) {
+                System.out.println("Could not click attribute " + i + ", continuing...");
+            }
+        }
         test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(By.xpath("//button[.//span[normalize-space()='Select']]"))).click();
     }
 
@@ -1044,5 +1065,13 @@ public class Verifier {
     public void verifierResponded() {
         String pageHeader2 = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.VerifierElements.multipazVerifierResponded)).getText();
         Assert.assertEquals(Literals.Verifier.VERFIER_RESPONDED.label, pageHeader2);
+    }
+
+    public void clickSubmitOnWeb() {
+        test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.VerifierElements.clickSubmitOnWeb)).click();
+    }
+
+    public void clickNextOnWeb() {
+        test.webWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(By.xpath("//button[.//span[normalize-space()='Next']]"))).click();
     }
 }

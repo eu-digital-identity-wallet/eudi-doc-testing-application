@@ -865,6 +865,7 @@ public class AutomatedStepDefs {
         public void theUserIssuesAnAttestationUsing(String credential, String issuerType) throws InterruptedException {
             this.credential = credential;
             this.issuerType = issuerType;
+            if ("PID (MSO Mdoc)".equalsIgnoreCase(credential)) {
             test.mobile().wallet().eudiPageIsDisplayed();
             test.mobile().wallet().clickContinue();
             test.mobile().wallet().createAPin();
@@ -880,6 +881,17 @@ public class AutomatedStepDefs {
                 test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
                 test.mobile().wallet().clickDone();
             }
+            }else{
+                if ("kotlin".equalsIgnoreCase(issuerType)) {
+                    test.mobile().wallet().insertMdlFromListKotlin();
+                    test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
+                    test.mobile().wallet().clickClose();
+                } else {
+                    test.mobile().wallet().insertMdlFromList();
+                    test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
+                    test.mobile().wallet().clickDone();
+                }
+                }
         }
 
         @And("the user issues the second attestation for {}")
@@ -2464,10 +2476,27 @@ public class AutomatedStepDefs {
         test.web().verifier().appOpensSuccessfullyOnWeb();
     }
 
-    @When("the user selects a single attestation option")
-    public void theUserSelectsASingleAttestationOption() {
-        test.web().verifier().selectSpecificAttributesOnWebForPID(this.credential);
-    }
+    @When("the user selects a single attestation option for same device")
+    public void theUserSelectsASingleAttestationOptionForSame() {
+                test.mobile().wallet().userOpensVerifier();
+                test.mobile().verifier().launchSafari();
+                test.mobile().wallet().rotateScreen();
+                test.mobile().verifier().appOpensSuccessfully();
+                test.mobile().verifier().selectSpecificAttributesOnVerifier(this.credential);
+                test.mobile().verifier().scrollUntilNext();
+                test.mobile().verifier().clickNext();
+                test.mobile().verifier().selectAttributes();
+                test.mobile().verifier().clickSpecificAttributes();
+                test.mobile().verifier().clickSelect();
+                test.mobile().verifier().clickNext();
+                test.mobile().verifier().scrollUntilSumbit();
+                test.mobile().verifier().clickSubmit();
+                test.mobile().verifier().chooseWallet();
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobile().verifier().clickContinue();
+        }
+
+        }
 
     @Then("the verifier permits the user to move to the next step")
     public void theVerifierPermitsTheUserToMoveToTheNextStep() {
@@ -2507,6 +2536,20 @@ public class AutomatedStepDefs {
         test.web().verifier().captureScreenOnWeb();
     }
 
+
+    @And("the verifier generates deep link")
+    public void theVerifierGeneratesDeepLink() {
+        test.mobile().verifier().chooseWalletOnWeb();
+    }
+
+    @And("the verifier generates deep link for same device")
+    public void theVerifierGeneratesDeepLinkForSameDevice() {
+        test.mobile().verifier().chooseWallet();
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobile().verifier().clickContinue();
+        }
+    }
+
     @And("the user scans the generated QR code")
     public void theUserScansTheGeneratedQRCode() {
         test.mobile().wallet().mockQRInject(test.web().verifier().getCapturedScreenFile());
@@ -2514,18 +2557,34 @@ public class AutomatedStepDefs {
 
     @Then("the user's request to the verifier appears in the wallet")
     public void theUserSRequestToTheVerifierAppearsInTheWallet() {
+        test.mobile().verifier().viewDataPage();
+    }
+
+    @Then("the user's request to the verifier appears in the wallet for multiple")
+    public void theUserSRequestToTheVerifierAppearsInTheWalletForMultiple() {
+        test.mobile().wallet().createAPin();
         test.mobile().wallet().clickToViewDetails();
     }
 
     @When("the user selects the multiple attestations option")
-    public void theUserSelectsTheMultipleAttestationsOption() {
+    public void theUserSelectsTheMultipleAttestationsOption() throws InterruptedException {
+        test.mobile().wallet().restartApp();
         test.web().verifier().openVerifierOnDesktopBrowser();
+    }
+
+    @When("the user selects the multiple attestations option for same device")
+    public void theUserSelectsTheMultipleAttestationsOptionForSameDevice() throws InterruptedException {
+        test.mobile().wallet().restartApp();
+        test.mobile().wallet().userOpensVerifier();
+        test.mobile().verifier().launchSafari();
+        test.mobile().wallet().rotateScreen();
+        test.mobile().verifier().appOpensSuccessfully();
     }
 
     @Then("the verifier shows the available attestations")
     public void theVerifierShowsTheAvailableAttestations() {
         test.web().verifier().appOpensSuccessfullyOnWeb();
-        test.web().verifier().selectSpecificAttributesOnWebForPID(this.credential);
+        test.web().verifier().selectSpecificAttributesOnWebForPID("PID (MSO Mdoc)");
         test.mobile().verifier().selectSpecificAttributesOnWebForMdl();
         test.web().verifier().scrollUntilNextOnWeb();
         test.web().verifier().pidIsDisplayedOnWeb();
@@ -2533,8 +2592,26 @@ public class AutomatedStepDefs {
         test.web().verifier().selectSpecificAttributesOnWeb();
         test.web().verifier().clickSpecificAttributesButtonForMdl();
         test.mobile().verifier().selectSpecificAttributesOnWebMdl();
+//        test.web().verifier().scrollUntilNextOnWeb();
+    }
+
+    @Then("the verifier shows the available attestations for same device")
+    public void theVerifierShowsTheAvailableAttestationsForSameDevice() {
+        test.web().verifier().appOpensSuccessfully();
+        test.web().verifier().selectSpecificAttributesOnVerifier("PID (MSO Mdoc)");
+        test.mobile().verifier().selectSpecificAttributesForMdl();
+        test.web().verifier().scrollUntilNext();
+        test.mobile().verifier().clickNext();
+        test.mobile().verifier().selectAttributes();
+        test.mobile().verifier().clickSpecificAttributes();
         test.mobile().verifier().clickSelect();
-        test.web().verifier().scrollUntilNextOnWeb();
+        test.mobile().verifier().selectAttributes();
+        test.mobile().verifier().clickSpecificAttributes();
+        test.mobile().verifier().clickSelect();
+        test.web().verifier().scrollUntilNext();
+        test.mobile().verifier().clickNext();
+
+
     }
 
     @When("the user requests to choose specific attributes for the attestations they want")
@@ -2564,8 +2641,47 @@ public class AutomatedStepDefs {
 
     @And("the user selects the next button on multiple attestations")
     public void theUserSelectsTheNextButtonOnMultipleAttestations() {
+        test.mobile().verifier().scrollUntilNextOnWeb();
+//        test.mobile().verifier().clickNextOnWeb();
+        test.mobile().verifier().scrollUntilSubmitOnWeb();
+//        test.mobile().verifier().clickSubmitOnWeb();
+    }
+
+    @And("the user selects the next button on multiple attestations for same device")
+    public void theUserSelectsTheNextButtonOnMultipleAttestationsForSameDevice() {
+        test.mobile().verifier().scrollUntilNext();
         test.mobile().verifier().clickNext();
         test.mobile().verifier().scrollUntilSumbit();
         test.mobile().verifier().clickSubmit();
+    }
+
+    @Given("the user has installed a release build of wallet")
+    public void theUserHasInstalledAReleaseBuildOfWallet() {
+        test.mobile().wallet().eudiPageIsDisplayed();
+        test.mobile().wallet().clickContinue();
+        test.mobile().wallet().createAPin();
+        test.mobile().wallet().renterThePin();
+        test.mobile().wallet().successMessageOfSetUpPin();
+        test.mobile().wallet().clickAddMyDigitalID();
+    }
+
+    @And("wallet is unlocked")
+    public void walletIsUnlocked() {
+        test.mobile().wallet().clickMenu();
+    }
+
+    @When("user navigates to Settings")
+    public void userNavigatesToSettings() {
+        test.mobile().wallet().clickSettings();
+    }
+
+    @Then("Retrieve logs option is not displayed")
+    public void retrieveLogsOptionIsNotDisplayed() {
+        test.mobile().wallet().logsIsNotDisplayed();
+    }
+
+    @And("no log retrieval action is available in Settings anymore")
+    public void noLogRetrievalActionIsAvailableInSettingsAnymore() {
+            //nothing for automation
     }
 }

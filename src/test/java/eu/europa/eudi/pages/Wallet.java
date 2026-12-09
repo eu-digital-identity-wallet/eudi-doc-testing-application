@@ -860,6 +860,8 @@ public class Wallet {
     }
 
     public void clickToViewDetails() {
+        AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+        driver.context("NATIVE_APP");
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.clickDownArrow)).click();
         } else {
@@ -2079,23 +2081,27 @@ public class Wallet {
                 test.mobile().issuer().signInUser();
                 test.mobile().issuer().fillLoginForm();
             }
-        }else{
+        } else {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            if (!driver.findElements(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isEmpty()
+                    && driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isDisplayed()) {
                 test.mobile().issuer().signInUser();
                 test.mobile().issuer().fillLoginForm();
-        }
-    }
-
-    public void clickExpandVerificationForSDJWT(String issuerType) {
-        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-            if ("Python".equalsIgnoreCase(issuerType)) {
-                test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.clickExpandVerificationSDJWT)).click();
-            } else {
-                test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.pidSdJwtIsDisplayedKotlin)).click();
             }
-        } else {
-            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickExpandVerificationForSDJWT)).click();
         }
-    }
+        }
+
+        public void clickExpandVerificationForSDJWT (String issuerType){
+            if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                if ("Python".equalsIgnoreCase(issuerType)) {
+                    test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.clickExpandVerificationSDJWT)).click();
+                } else {
+                    test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.WalletElements.pidSdJwtIsDisplayedKotlin)).click();
+                }
+            } else {
+                test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.WalletElements.clickExpandVerificationForSDJWT)).click();
+            }
+        }
 
     public void clickPidSdJwt() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
@@ -3797,5 +3803,18 @@ public class Wallet {
 
     public void clickCancelOnWallet() {
         test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.clickCancelOnWallet)).click();
+    }
+
+    public void logsIsNotDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver =
+                    (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            Assert.assertFalse(
+                    "The text 'logs' should not be displayed",
+                    driver.getPageSource().contains("logs")
+            );
+        } else {
+
+        }
     }
 }

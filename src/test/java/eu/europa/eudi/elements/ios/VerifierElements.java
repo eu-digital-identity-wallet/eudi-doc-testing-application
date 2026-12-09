@@ -2,6 +2,7 @@ package eu.europa.eudi.elements.ios;
 
 import io.appium.java_client.AppiumBy;
 import org.openqa.selenium.By;
+import org.openqa.selenium.WebElement;
 
 public class VerifierElements {
     public static By clickPersonIdentificationData = By.xpath("//XCUIElementTypeButton[@name=\"Person Identification Data (PID)\"]");
@@ -37,4 +38,5 @@ public class VerifierElements {
     public static By clickPersonalId = By.xpath("//XCUIElementTypeButton[@name=\"Personal ID (mdoc)\"]");
     public static By multipazVerifierResponded = By.xpath("//XCUIElementTypeStaticText[@name=\"Received 1 credentials\"]");
     public static By clickCloseAfterNoFinding = By.xpath("//XCUIElementTypeStaticText[@name=\"Close\"]");
+    public static By clickSubmitOnWeb = By.xpath("//span[@class='mdc-button__label' and normalize-space()='Submit']");
 }
