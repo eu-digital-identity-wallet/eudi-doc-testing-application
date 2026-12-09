@@ -25,5 +25,6 @@ Feature: EUDIW Web Verifier
     Then the user's request to the verifier appears in the wallet for multiple
 
     Examples:
-      | credential1    | issuer | credential2 |
+      | credential1    | issuer | credential2    |
       | PID (MSO Mdoc) | Kotlin | mDL (MSO Mdoc) |
+      | PID (MSO Mdoc) | Python | mDL (MSO Mdoc) |

@@ -39,4 +39,5 @@ public class VerifierElements {
     public static By multipazVerifierResponded = By.xpath("//XCUIElementTypeStaticText[@name=\"Received 1 credentials\"]");
     public static By clickCloseAfterNoFinding = By.xpath("//XCUIElementTypeStaticText[@name=\"Close\"]");
     public static By clickSubmitOnWeb = By.xpath("//span[@class='mdc-button__label' and normalize-space()='Submit']");
+    public static By selectAttributeButtonSecond = By.xpath("//XCUIElementTypeButton[@name='Mobile Driving Licence (MDL)']" + "/following-sibling::XCUIElementTypeButton[@name='Select Attributes']");
 }
