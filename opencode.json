@@ -6,7 +6,7 @@
   "mcp": {
     "appium": {
       "type": "local",
-      "command": ["npx", "-y", "appium-mcp-server@latest"],
+      "command": ["npx", "-y", "appium-mcp@latest"],
       "enabled": true
     }
   }

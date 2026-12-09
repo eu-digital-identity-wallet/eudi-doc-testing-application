@@ -2684,4 +2684,113 @@ public class AutomatedStepDefs {
     public void noLogRetrievalActionIsAvailableInSettingsAnymore() {
             //nothing for automation
     }
+
+        @Given("the Wallet supports the latest version of the PID")
+        public void theWalletSupportsTheLatestVersionOfThePID() {
+            //nothing for automation
+        }
+
+        @Given("the user starts the process to add a document by choosing from the list")
+        public void theUserStartsTheProcessToAddADocumentByChoosingFromTheList() {
+            theUserOpensTheAddDocumentScreen();
+            theUserSelectsAddDocumentFromTheList();
+        }
+
+        @When("the user selects the PID from the list")
+        public void theUserSelectsThePIDFromTheList() throws InterruptedException {
+            test.mobile().wallet().scrollUntilPID();
+            test.mobile().wallet().clickPID();
+            test.mobile().issuer().issuePID("PID (MSO Mdoc)");
+        }
+
+        @Then("the PID is issued in the EUDI Wallet")
+        public void thePIDIsIssuedInTheEUDIWallet() {
+            test.mobile().wallet().clickOnDocuments();
+            test.mobile().wallet().pidIsDisplayed();
+        }
+
+        @And("the user starts the process to add a document by scanning a QR code")
+        public void theUserStartsTheProcessToAddADocumentByScanningAQRCode() throws InterruptedException {
+            test.mobile().issuer().issuerService();
+            test.mobile().issuer().clickissuerService();
+            test.mobile().issuer().requestCredentialsPageIsDisplayed();
+            test.mobile().issuer().scrollUntilPidIssuer();
+            test.mobile().issuer().scrollUntilFindSubmitIssuer();
+            test.mobile().issuer().clickSubmitButton();
+            test.mobile().issuer().qrCodeIsDisplayed();
+            test.mobile().verifier().captureScreen();
+            test.mobile().wallet().launchApp();
+            test.mobile().wallet().clickOnDocuments();
+            test.mobile().wallet().clickToAddDocument();
+            test.mobile().wallet().addDocumentPageIsDisplayed();
+            test.mobile().wallet().clickQROption();
+        }
+
+        @And("the user scans the QR code presented by the issuer")
+        public void theUserScansTheQRCodePresentedByTheIssuer() throws InterruptedException {
+            if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                if (test.mobile().wallet().isQrVisible()) {
+                    test.mobile().wallet().onlyThisTimeQR();
+                }
+            }
+            test.mobile().wallet().theQRScannerIsActivatedForIssuance();
+            test.mobile().wallet().mockQRInject(test.mobile().verifier().getCapturedScreenFile());
+            test.mobile().issuer().viewDataPage();
+            test.mobile().wallet().clickAddButton();
+            if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                test.mobile().wallet().clickContinueNew();
+            }
+            test.mobile().issuer().issuePIDFromCross("PID (MSO Mdoc)");
+            test.mobile().wallet().clickClose();
+        }
+
+        @Then("the user views the PID details")
+        public void theUserViewsThePIDDetails() {
+            test.mobile().wallet().openPidAttestation();
+            test.mobile().wallet().pidDetailsDisplayed(this.issuerType);
+        }
+
+        @And("the PID details are aligned to the defined data model as described in Update PID")
+        public void thePIDDetailsAreAlignedToTheDefinedDataModelAsDescribedInUpdatePID() {
+            //nothing for automation
+        }
+
+        @When("the user starts the process to present a document online")
+        public void theUserStartsTheProcessToPresentADocumentOnline() throws InterruptedException {
+            test.mobile().wallet().restartApp();
+            test.mobile().wallet().createAPin();
+            test.mobile().wallet().clickAuthenticate();
+            test.mobile().wallet().clickOnlinePresentation();
+            if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                test.mobile().wallet().clickAllowNew();
+            }
+        }
+
+        @And("the user selects the PID to be presented")
+        public void theUserSelectsThePIDToBePresented() throws InterruptedException {
+            test.mobile().wallet().createAPin();
+            test.mobile().wallet().clickToViewDetails();
+        }
+
+        @Then("the PID is presented successfully in the remote scenario")
+        public void thePIDIsPresentedSuccessfullyInTheRemoteScenario() {
+            test.mobile().wallet().authenticationSuccessfully();
+            test.mobile().verifier().verifierResponded();
+        }
+
+        @And("the user starts the process to present a document in proximity")
+        public void theUserStartsTheProcessToPresentADocumentInProximity() throws InterruptedException {
+            test.mobile().wallet().clickHome();
+            test.mobile().wallet().clickAuthenticate();
+            test.mobile().wallet().clickInPersonPresentation();
+            if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                test.mobile().wallet().clickAllowNew();
+            }
+        }
+
+        @And("the PID is presented successfully in the proximity scenario")
+        public void thePIDIsPresentedSuccessfullyInTheProximityScenario() {
+            test.mobile().wallet().authenticationSuccessfully();
+            test.mobile().verifier().verifierResponded();
+        }
 }
