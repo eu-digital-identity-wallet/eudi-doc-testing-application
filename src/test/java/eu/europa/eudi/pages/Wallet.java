@@ -1820,7 +1820,7 @@ public class Wallet {
                             test.mobile().verifier().selectSpecificAttributesOnVerifier(this.credential);
                             test.mobile().verifier().scrollUntilNext();
                             test.mobile().verifier().clickNext();
-                            test.mobile().verifier().selectAttributes();
+                            test.mobile().verifier().selectAttributesSecond();
                             test.mobile().verifier().clickSpecificAttributes();
                             test.mobile().verifier().clickSelect();
                             test.mobile().verifier().clickNext();

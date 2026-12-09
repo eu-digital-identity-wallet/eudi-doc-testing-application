@@ -523,11 +523,44 @@ public class Verifier {
         }
     }
 
+    public void selectAttributesSecond() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.selectAttributeButtonSecond)).click();
+        } else {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.VerifierElements.selectAttributeButton)).click();
+        }
+    }
+
     public void clickSpecificAttributes() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.selectFirstAttribute)).click();
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.selectSecondAttribute)).click();
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.selectThirdAttribute)).click();
+        } else {
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            WebDriverWait wait = test.mobileWebDriverFactory().getWait();
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(2));
+            List<WebElement> switches = wait.until(d ->
+                    driver.findElements(AppiumBy.className("XCUIElementTypeSwitch"))
+            );
+            for (int i = 0; i < 3; i++) {
+                switches = driver.findElements(AppiumBy.className("XCUIElementTypeSwitch"));
+                WebElement el = switches.get(i);
+                wait.until(ExpectedConditions.visibilityOf(el));
+                wait.until(ExpectedConditions.elementToBeClickable(el));
+
+                el.click();
+            }
+
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(40));
+        }
+    }
+
+    public void clickSpecificAttributesSecond() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.selectFirstAttributeSecond)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.selectSecondAttributeSecond)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.selectThirdAttributeSecond)).click();
         } else {
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
             WebDriverWait wait = test.mobileWebDriverFactory().getWait();
