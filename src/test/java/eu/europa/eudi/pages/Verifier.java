@@ -13,6 +13,7 @@ import org.openqa.selenium.*;
 import org.openqa.selenium.interactions.Pause;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Sequence;
+import org.openqa.selenium.remote.RemoteWebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import java.nio.file.Files;
@@ -523,6 +524,35 @@ public class Verifier {
         }
     }
 
+    public void selectAttributesSecond() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.selectAttributeButtonSecond)).click();
+        } else {
+
+            WebElement button = test.mobileWebDriverFactory().getWait()
+                    .until(ExpectedConditions.elementToBeClickable(
+                            eu.europa.eudi.elements.ios.VerifierElements.selectAttributeButtonSecond));
+
+            System.out.println("Button displayed: " + button.isDisplayed());
+            System.out.println("Button enabled: " + button.isEnabled());
+
+            if (button.isDisplayed() && button.isEnabled()) {
+                System.out.println("Button is clickable. Attempting to click...");
+                button.click();
+                System.out.println("Click command completed.");
+            } else {
+                System.out.println("Button is not clickable.");
+            }
+
+            ((JavascriptExecutor) test.mobileWebDriverFactory().getDriverIos())
+                    .executeScript("mobile: tap", Map.of(
+                            "elementId", ((RemoteWebElement) button).getId(),
+                            "x", button.getSize().getWidth() / 2,
+                            "y", button.getSize().getHeight() / 2
+                    ));
+        }
+    }
+
     public void clickSpecificAttributes() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.selectFirstAttribute)).click();
@@ -532,6 +562,31 @@ public class Verifier {
             IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
             WebDriverWait wait = test.mobileWebDriverFactory().getWait();
             driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(2));
+            List<WebElement> switches = wait.until(d ->
+                    driver.findElements(AppiumBy.className("XCUIElementTypeSwitch"))
+            );
+            for (int i = 0; i < 3; i++) {
+                switches = driver.findElements(AppiumBy.className("XCUIElementTypeSwitch"));
+                WebElement el = switches.get(i);
+                wait.until(ExpectedConditions.visibilityOf(el));
+                wait.until(ExpectedConditions.elementToBeClickable(el));
+
+                el.click();
+            }
+
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(40));
+        }
+    }
+
+    public void clickSpecificAttributesSecond() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.selectFirstAttributeSecond)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.selectSecondAttributeSecond)).click();
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.VerifierElements.selectThirdAttributeSecond)).click();
+        } else {
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            WebDriverWait wait = test.mobileWebDriverFactory().getWait();
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(50));
             List<WebElement> switches = wait.until(d ->
                     driver.findElements(AppiumBy.className("XCUIElementTypeSwitch"))
             );

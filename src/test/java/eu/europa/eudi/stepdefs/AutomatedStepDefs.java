@@ -2605,13 +2605,9 @@ public class AutomatedStepDefs {
         test.mobile().verifier().selectAttributes();
         test.mobile().verifier().clickSpecificAttributes();
         test.mobile().verifier().clickSelect();
-        test.mobile().verifier().selectAttributes();
-        test.mobile().verifier().clickSpecificAttributes();
+        test.mobile().verifier().selectAttributesSecond();
+        test.mobile().verifier().clickSpecificAttributesSecond();
         test.mobile().verifier().clickSelect();
-        test.web().verifier().scrollUntilNext();
-        test.mobile().verifier().clickNext();
-
-
     }
 
     @When("the user requests to choose specific attributes for the attestations they want")

@@ -30,9 +30,13 @@ public class VerifierElements {
     public static By uriMethodIdDisplayedOnWeb = By.xpath("//span[normalize-space()='Request URI Method']");
     public static By clickSubmit = By.xpath("//android.widget.Button[@text=\"Submit\"]");
     public static By selectAttributeButton = By.xpath("//android.widget.Button[@text=\"Select Attributes\"]");
+    public static By selectAttributeButtonSecond = By.xpath("//android.widget.TextView[@text=\"Mobile Driving Licence (MDL)\"]/following-sibling::android.widget.Button[@text=\"Select Attributes\"]");
     public static By selectFirstAttribute = By.xpath("//android.view.View[@resource-id=\"mat-mdc-checkbox-0\"]/android.view.View/android.view.View/android.widget.TextView[4]");
     public static By selectSecondAttribute = By.xpath("//android.view.View[@resource-id=\"mat-mdc-checkbox-1\"]/android.view.View/android.view.View/android.widget.TextView[4]");
     public static By selectThirdAttribute = By.xpath("//android.view.View[@resource-id=\"mat-mdc-checkbox-2\"]/android.view.View/android.view.View/android.widget.TextView[4]");
+    public static By selectFirstAttributeSecond = By.xpath("//android.widget.CheckBox[@resource-id=\"mat-mdc-checkbox-24-input\"]");
+    public static By selectSecondAttributeSecond = By.xpath("//android.widget.CheckBox[@resource-id=\"mat-mdc-checkbox-25-input\"]");
+    public static By selectThirdAttributeSecond = By.xpath("//android.widget.CheckBox[@resource-id=\"mat-mdc-checkbox-26-input\"]");
     public static By clickSelectAttributes = By.xpath("//android.widget.Button[@text=\"Select\"]");
     public static By clickViewContent = By.xpath("//android.widget.Button[@text=\"View Content\"]");
     public static By clickViewContentOnWeb = By.xpath("//button[contains(@class, 'mat-mdc-outlined-button') and .//span[normalize-space(.)='View Content']]");

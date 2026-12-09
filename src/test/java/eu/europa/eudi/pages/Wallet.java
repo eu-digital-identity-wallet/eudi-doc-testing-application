@@ -860,9 +860,9 @@ public class Wallet {
     }
 
     public void clickToViewDetails() {
-        AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
-        driver.context("NATIVE_APP");
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            driver.context("NATIVE_APP");
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.clickDownArrow)).click();
         } else {
             test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.clickDownArrow)).click();
@@ -1820,7 +1820,7 @@ public class Wallet {
                             test.mobile().verifier().selectSpecificAttributesOnVerifier(this.credential);
                             test.mobile().verifier().scrollUntilNext();
                             test.mobile().verifier().clickNext();
-                            test.mobile().verifier().selectAttributes();
+                            test.mobile().verifier().selectAttributesSecond();
                             test.mobile().verifier().clickSpecificAttributes();
                             test.mobile().verifier().clickSelect();
                             test.mobile().verifier().clickNext();
