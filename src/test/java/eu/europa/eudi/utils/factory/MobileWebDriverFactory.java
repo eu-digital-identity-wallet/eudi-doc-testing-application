@@ -108,14 +108,8 @@ public class MobileWebDriverFactory {
                 caps.setCapability("noReset", noReset);
                 caps.setCapability("fullReset", false);
                 caps.setCapability("app", apkPath.getAbsolutePath());
-                caps.setCapability("enableLogcatLogging", true);
                 caps.setCapability("autoGrantPermissions", true);
                 caps.setCapability("newCommandTimeout", 120);
-                caps.setCapability("waitForIdleTimeout", 150);
-                caps.setCapability("disableWindowAnimation", true);
-                caps.setCapability("browserstack.interactiveDebugging", envDataConfig.getAppiumBrowserstackInteractiveDebugging());
-
-
                 try {
                     androidDriver = new AndroidDriver(new URL(test.envDataConfig().getAppiumUrlAndroid()), caps);
                     wait = new WebDriverWait(androidDriver, Duration.ofSeconds(test.envDataConfig().getAppiumLongWaitInSeconds()));

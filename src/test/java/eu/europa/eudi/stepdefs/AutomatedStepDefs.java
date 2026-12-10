@@ -2088,6 +2088,7 @@ public class AutomatedStepDefs {
 
     @Then("the Wallet navigates back to the Presentation Information screen")
     public void theWalletNavigatesBackToThePresentationInformationScreen() {
+        test.mobile().wallet().scrollUpForPresentationScreen();
         test.mobile().wallet().transactionInformationIsDisplayed();
     }
 
@@ -2127,6 +2128,88 @@ public class AutomatedStepDefs {
     public void theInitiateDeletionRequestButtonRemainsDisabled() throws InterruptedException {
         test.mobile().wallet().scrollUntilInitiateDeletion();
         test.mobile().wallet().scrollUntilInitiateDeletionIsDisabled();
+    }
+
+    @Given("the authenticated user has presentation transactions recorded in the Wallet History")
+    public void theAuthenticatedUserHasPresentationTransactionsRecordedInTheWalletHistory() {
+        test.mobile().wallet().historyTabIsDisplayed();
+        test.mobile().wallet().clickHistoryTab();
+    }
+
+    @When("the user selects a presentation transaction from the Wallet History")
+    public void theUserSelectsAPresentationTransactionFromTheWalletHistory() {
+        test.mobile().wallet().historyTabIsDisplayed();
+        test.mobile().wallet().clickHistoryTab();
+        test.mobile().wallet().clickPresentationTransaction();
+    }
+
+    @Then("the Wallet shows the Presentation Information for the selected transaction")
+    public void theWalletShowsThePresentationInformationForTheSelectedTransaction() {
+        test.mobile().wallet().transactionInformationIsDisplayed();
+    }
+
+    @Given("the selected presentation transaction has recorded data deletion request attempts")
+    public void theSelectedPresentationTransactionHasRecordedDataDeletionRequestAttempts() throws InterruptedException {
+        test.mobile().wallet().scrollUntilInitiateDeletion();
+        test.mobile().wallet().initiateDeletionIsDisplayed();
+    }
+
+    @Then("the Wallet shows the View previously attempted requests link")
+    public void theWalletShowsTheViewPreviouslyAttemptedRequestsLink() throws InterruptedException {
+        test.mobile().wallet().clickInitiateDeletion();
+        test.mobile().wallet().informationalScreen();
+        test.mobile().wallet().buttonToWebsite();
+        test.mobile().wallet().clickButtonToWebsite();
+        test.mobile().wallet().restartApp();
+        test.mobile().wallet().createAPin();
+        test.mobile().wallet().clickHistoryTab();
+        test.mobile().wallet().clickPresentationTransaction();
+    }
+
+    @Given("the selected presentation transaction has no data deletion request attempts recorded")
+    public void theSelectedPresentationTransactionHasNoDataDeletionRequestAttemptsRecorded() {
+        test.mobile().wallet().dataDeletionRequestInitiationIsNotDisplayed();
+    }
+
+    @Then("the Wallet does not show the View previously attempted requests link")
+    public void theWalletDoesNotShowTheViewPreviouslyAttemptedRequestsLink() {
+        test.mobile().wallet().dataDeletionRequestInitiationIsNotDisplayed();
+    }
+
+    @When("the user taps the View previously attempted requests link")
+    public void theUserTapsTheViewPreviouslyAttemptedRequestsLink() throws InterruptedException {
+        test.mobile().wallet().scrollUntilDataDeletionRequestInitiation();
+        test.mobile().wallet().clickdataDeletionRequestInitiation();
+    }
+
+    @Then("the Data Deletion Request History screen is displayed")
+    public void theDataDeletionRequestHistoryScreenIsDisplayed() {
+        //nothing for automation
+    }
+
+    @And("the Wallet shows the corresponding title")
+    public void theWalletShowsTheCorrespondingTitle() {
+        test.mobile().wallet().previousDataDeletionIsDisplayed();
+    }
+
+    @And("the Wallet shows explanatory text above the list of previous attempts")
+    public void theWalletShowsExplanatoryTextAboveTheListOfPreviousAttempts() {
+        test.mobile().wallet().textAboveTheListOfPreviousAttempts();
+    }
+
+    @And("the Wallet shows the previous attempts associated with the selected presentation transaction")
+    public void theWalletShowsThePreviousAttemptsAssociatedWithTheSelectedPresentationTransaction() {
+        test.mobile().wallet().websiteIsDisplayed();
+    }
+
+    @And("each attempt shows the date of the attempt")
+    public void eachAttemptShowsTheDateOfTheAttempt() {
+        test.mobile().wallet().dateOfAttempt();
+    }
+
+    @And("each attempt shows the communication method used")
+    public void eachAttemptShowsTheCommunicationMethodUsed() {
+        test.mobile().wallet().websiteIsDisplayed();
     }
 
     @And("the user opens the Relying Party service page on the same device")
@@ -2789,4 +2872,42 @@ public class AutomatedStepDefs {
             test.mobile().wallet().authenticationSuccessfully();
             test.mobile().verifier().verifierResponded();
         }
+
+    @When("the user selects a single attestation option")
+    public void theUserSelectsASingleAttestationOption() {
+        test.web().verifier().selectSpecificAttributesOnWebForPID(this.credential);
+    }
+
+    @Given("the authenticated user has presentation transactions recorded in the Wallet History using {} and {}")
+    public void theAuthenticatedUserHasPresentationTransactionsRecordedInTheWalletHistoryUsing(String issuerType, String credential) throws InterruptedException {
+        test.mobile().wallet().eudiPageIsDisplayed();
+        test.mobile().wallet().clickContinue();
+        test.mobile().wallet().checkIfPageIsTrue();
+        test.mobile().wallet().createAPin();
+        test.mobile().wallet().renterThePin();
+        test.mobile().wallet().clickAddMyDigitalID();
+        test.mobile().wallet().dashboardPageIsDisplayedDeferred();
+        test.mobile().wallet().clickMenu();
+        test.mobile().wallet().clickSettings();
+        test.mobile().wallet().enableRegistrationCertificate();
+        test.mobile().wallet().clickBackButton();
+        test.mobile().wallet().restartApp();
+        test.mobile().wallet().createAPin();
+        this.credential = credential;
+        this.issuerType = issuerType;
+        if ("kotlin".equalsIgnoreCase(issuerType)) {
+            test.mobile().wallet().insertPidFromListKotlin();
+            test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
+            test.mobile().wallet().clickClose();
+        } else {
+            test.mobile().wallet().insertPidFromList();
+            test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
+            test.mobile().wallet().clickDone();
+        }
+        test.mobile().wallet().presentCredential("Web verifier");
+        test.mobile().wallet().performPresentation("same device", credential, "specific attributes", issuerType);
+        test.mobile().verifier().verifierVerifyCredential("same device", "specific attributes",issuerType, credential);
+        test.mobile().wallet().restartApp();
+        test.mobile().wallet().createAPin();
+    }
 }

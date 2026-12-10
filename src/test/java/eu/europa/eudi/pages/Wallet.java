@@ -25,6 +25,8 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import java.io.IOException;
 import java.net.URI;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.BinaryBitmap;
@@ -1820,7 +1822,7 @@ public class Wallet {
                             test.mobile().verifier().selectSpecificAttributesOnVerifier(this.credential);
                             test.mobile().verifier().scrollUntilNext();
                             test.mobile().verifier().clickNext();
-                            test.mobile().verifier().selectAttributesSecond();
+                            test.mobile().verifier().selectAttributes();
                             test.mobile().verifier().clickSpecificAttributes();
                             test.mobile().verifier().clickSelect();
                             test.mobile().verifier().clickNext();
@@ -3624,6 +3626,16 @@ public class Wallet {
         }
     }
 
+    public void dataDeletionRequestInitiationIsNotDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            List<WebElement> elements = test.mobileWebDriverFactory().getDriverAndroid().findElements(eu.europa.eudi.elements.android.WalletElements.dataDeletionRequestInitiation);
+            Assert.assertFalse("The View previous data deletion requests link should not be displayed", !elements.isEmpty() && elements.get(0).isDisplayed());
+        } else {
+            List<WebElement> elements = test.mobileWebDriverFactory().getDriverIos().findElements(eu.europa.eudi.elements.ios.WalletElements.dataDeletionRequestInitiation);
+            Assert.assertFalse("The View previous data deletion requests link should not be displayed", !elements.isEmpty() && elements.get(0).isDisplayed());
+        }
+    }
+
     public void scrollUntilInitiateDeletionIsDisabled() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.initiateDeletion)).isSelected();
@@ -3817,4 +3829,83 @@ public class Wallet {
 
         }
     }
-}
+
+    public void websiteIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.websiteIsDisplayed)).isDisplayed();
+            Assert.assertTrue("Web form", label);
+        } else {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkContentIsDisplayed)).isDisplayed();
+            Assert.assertTrue("Trust Mark is displayed", label);
+        }
+    }
+
+    public void textAboveTheListOfPreviousAttempts() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.textAboveTheListOfPreviousAttempts)).isDisplayed();
+            Assert.assertTrue("Data deletion requests are completed outside the wallet; therefore their final outcome cannot be tracked.", label);
+        } else {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkContentIsDisplayed)).isDisplayed();
+            Assert.assertTrue("Trust Mark is displayed", label);
+        }
+    }
+
+    public void dateOfAttempt() {
+        String currentDate = LocalDate.now()
+                .format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH));
+
+        By dateElement = By.xpath(
+                "//android.widget.TextView[starts-with(@text,'" + currentDate + " - ')]"
+        );
+
+        WebDriverWait wait = new WebDriverWait(
+                test.mobileWebDriverFactory().getDriverAndroid(),
+                Duration.ofSeconds(30)
+        );
+
+        Assert.assertTrue(
+                "Current date is not displayed: " + currentDate,
+                wait.until(ExpectedConditions.visibilityOfElementLocated(dateElement))
+                        .isDisplayed()
+        );
+    }
+
+    public void scrollUpForPresentationScreen() {
+            if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+                driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(1));
+                int maxScrolls = 10;     // safety limit
+                int count = 0;
+                By locator = By.xpath("//android.widget.TextView[@text=\"Transaction information\"]");
+                while (driver.findElements(locator).isEmpty() && count < maxScrolls) {
+                    MobileActionsUtils.slowScrollUp();
+                    count++;
+                }
+
+                if (driver.findElements(locator).isEmpty()) {
+                    throw new RuntimeException("Transaction information not found after scrolling up");
+                }
+            } else {
+                IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+                driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(1));
+
+                int maxScrolls = 10;
+                int count = 0;
+
+                By locator = By.xpath(
+                        "//XCUIElementTypeStaticText[@name='Birth Date' " +
+                                "or @label='Birth Date' " +
+                                "or @value='Birth Date']"
+                );
+
+                while (driver.findElements(locator).isEmpty() && count < maxScrolls) {
+                    MobileActionsUtils.slowScrollUp();
+                    count++;
+                }
+
+                if (driver.findElements(locator).isEmpty()) {
+                    throw new RuntimeException("Mandatory Information not found after scrolling up");
+                }
+            }
+        }
+    }

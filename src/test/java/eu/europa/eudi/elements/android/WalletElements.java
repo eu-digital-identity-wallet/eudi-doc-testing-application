@@ -192,4 +192,6 @@ public class WalletElements {
     public static By continueToTrustSite = AppiumBy.androidUIAutomator("new UiSelector().resourceId(\"com.android.chrome:id/positive_button\")");
     public static By clickBackButtonChangePin = AppiumBy.accessibilityId("Close");
     public static By clickCancelOnWallet = By.xpath("//android.widget.TextView[@text=\"Cancel\"]");
+    public static By websiteIsDisplayed = AppiumBy.androidUIAutomator("new UiSelector().text(\"Web form\")");
+    public static By textAboveTheListOfPreviousAttempts = AppiumBy.androidUIAutomator("new UiSelector().text(\"Data deletion requests are completed outside the wallet; therefore their final outcome cannot be tracked.\")");;
 }
