@@ -9,7 +9,7 @@ Feature: Initiate a data deletion request
   @US_IDDR_TC_01
   Scenario Outline: Complete data deletion request initiation flow
     Given the user issues the <credential> attestation using <issuer>
-    Given the authenticated user has selected presentation transaction from the Wallet History
+    And the authenticated user has selected presentation transaction from the Wallet History
     When the Presentation Information screen is shown
     Then the intended use of the presentation request is visible
     And the applicable privacy policy is displayed when available
@@ -21,14 +21,14 @@ Feature: Initiate a data deletion request
     And the screen notes that the Wallet does not submit, manage or track the request
     And the screen informs that the user is responsible for completing and submitting the request outside the Wallet
     And the screen states that the Relying Party is responsible for evaluating and processing the request
-    Given the WRPRC holds a website for the Relying Party
+    And the WRPRC holds a website for the Relying Party
     Then a single action button labelled Continue to [Relying Party]'s website is shown
     When the user activates the Continue to [Relying Party]'s website button
     Then the Relying Party website opens in the device's default browser
     And the Wallet logs the data deletion request initiation
     When the user presses the Back navigation button
     Then the Wallet navigates back to the Presentation Information screen
-    Given the WRPRC contains no contact information
+    And the WRPRC contains no contact information
     Then data deletion request cannot be initiated for <credential> using <issuer>
     And the Initiate Deletion Request button remains disabled
 

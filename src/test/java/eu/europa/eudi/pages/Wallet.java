@@ -3835,8 +3835,8 @@ public class Wallet {
             boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.websiteIsDisplayed)).isDisplayed();
             Assert.assertTrue("Web form", label);
         } else {
-            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkContentIsDisplayed)).isDisplayed();
-            Assert.assertTrue("Trust Mark is displayed", label);
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.websiteIsDisplayed)).isDisplayed();
+            Assert.assertTrue("Website", label);
         }
     }
 
@@ -3845,29 +3845,49 @@ public class Wallet {
             boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.textAboveTheListOfPreviousAttempts)).isDisplayed();
             Assert.assertTrue("Data deletion requests are completed outside the wallet; therefore their final outcome cannot be tracked.", label);
         } else {
-            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkContentIsDisplayed)).isDisplayed();
-            Assert.assertTrue("Trust Mark is displayed", label);
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.textAboveTheListOfPreviousAttempts)).isDisplayed();
+            Assert.assertTrue("Data deletion requests are completed outside the wallet; therefore their final outcome cannot be tracked.", label);
         }
     }
 
     public void dateOfAttempt() {
-        String currentDate = LocalDate.now()
-                .format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH));
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            String currentDate = LocalDate.now()
+                    .format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH));
 
-        By dateElement = By.xpath(
-                "//android.widget.TextView[starts-with(@text,'" + currentDate + " - ')]"
-        );
+            By dateElement = By.xpath(
+                    "//android.widget.TextView[starts-with(@text,'" + currentDate + " - ')]"
+            );
 
-        WebDriverWait wait = new WebDriverWait(
-                test.mobileWebDriverFactory().getDriverAndroid(),
-                Duration.ofSeconds(30)
-        );
+            WebDriverWait wait = new WebDriverWait(
+                    test.mobileWebDriverFactory().getDriverAndroid(),
+                    Duration.ofSeconds(30)
+            );
 
-        Assert.assertTrue(
-                "Current date is not displayed: " + currentDate,
-                wait.until(ExpectedConditions.visibilityOfElementLocated(dateElement))
-                        .isDisplayed()
-        );
+            Assert.assertTrue(
+                    "Current date is not displayed: " + currentDate,
+                    wait.until(ExpectedConditions.visibilityOfElementLocated(dateElement))
+                            .isDisplayed()
+            );
+        } else {
+            String currentDate = LocalDate.now()
+                    .format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH));
+
+            By dateElement = By.xpath(
+                    "//XCUIElementTypeStaticText[starts-with(@name,'" + currentDate + " - ')]"
+            );
+
+            WebDriverWait wait = new WebDriverWait(
+                    test.mobileWebDriverFactory().getDriverIos(),
+                    Duration.ofSeconds(30)
+            );
+
+            Assert.assertTrue(
+                    "Current date is not displayed: " + currentDate,
+                    wait.until(ExpectedConditions.visibilityOfElementLocated(dateElement))
+                            .isDisplayed()
+            );
+        }
     }
 
     public void scrollUpForPresentationScreen() {
@@ -3893,9 +3913,9 @@ public class Wallet {
                 int count = 0;
 
                 By locator = By.xpath(
-                        "//XCUIElementTypeStaticText[@name='Birth Date' " +
-                                "or @label='Birth Date' " +
-                                "or @value='Birth Date']"
+                        "//XCUIElementTypeStaticText[@name='Transaction information' " +
+                                "or @label='Transaction information' " +
+                                "or @value='Transaction information']"
                 );
 
                 while (driver.findElements(locator).isEmpty() && count < maxScrolls) {
@@ -3904,7 +3924,7 @@ public class Wallet {
                 }
 
                 if (driver.findElements(locator).isEmpty()) {
-                    throw new RuntimeException("Mandatory Information not found after scrolling up");
+                    throw new RuntimeException("Transaction information not found after scrolling up");
                 }
             }
         }

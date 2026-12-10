@@ -182,4 +182,6 @@ public class WalletElements {
     public static By clickOnDocumentsHighlighted = AppiumBy.accessibilityId("document.fill");
     public static By clickUnderstandTheRisk = By.xpath("//XCUIElementTypeSwitch[@name=\"I understand the risks and agree to share my data\"]/XCUIElementTypeSwitch[@value=\"0\"]");
     public static By clickAccept = By.xpath("//XCUIElementTypeButton[@name=\"Accept\"]");
+    public static By textAboveTheListOfPreviousAttempts = AppiumBy.iOSNsPredicateString("type == 'XCUIElementTypeStaticText' AND " + "name CONTAINS 'Data deletion requests are completed outside the wallet; therefore their final outcome cannot be tracked.'");
+    public static By websiteIsDisplayed = AppiumBy.iOSNsPredicateString("type == 'XCUIElementTypeStaticText' AND " + "name CONTAINS 'Website'");
 }

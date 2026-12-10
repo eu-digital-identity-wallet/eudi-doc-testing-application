@@ -9,7 +9,7 @@ Feature: EUDIW Web Verifier
   @US_RWVCD_TC_01
   Scenario Outline: User generates presentation requests for single and multiple attestations
     Given the user issues a <credential1> attestation using <issuer>
-    Given the user issues a <credential2> attestation using <issuer>
+    And the user issues a <credential2> attestation using <issuer>
     And the user opens the EUDIW web verifier
     When the user opens the presentation request section
     Then the user sees the presentation request guide
