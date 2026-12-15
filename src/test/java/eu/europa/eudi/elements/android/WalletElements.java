@@ -27,6 +27,7 @@ public class WalletElements {
     public static By authenticationSuccess = AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").textContains(\"You successfully shared\")");
     public static By loginPageIsDisplayed = By.id(APP_PACKAGE + ":id/biometric_screen_title");
     public static By clickPID = AppiumBy.androidUIAutomator("new UiSelector().resourceIdMatches(\".*add_document_screen_attestation.*pid.*\")");
+    public static By clickEHIC = AppiumBy.androidUIAutomator("new UiSelector().resourceIdMatches(\".*add_document_screen_attestation.*ehic_mdoc*\")");
     public static By PIDIsDisplayed = AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").textMatches(\"(?i).*PID.*\")");
     public static By PIDIsDisplayedPython = AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").text(\"PID (MSO Mdoc)\")");
     public static By clickMdlPython = AppiumBy.androidUIAutomator("new UiSelector().resourceIdMatches(\".*add_document_screen_attestation.*mdl_mdoc.*\")");
@@ -89,7 +90,7 @@ public class WalletElements {
     public static By clickHome = By.id(APP_PACKAGE + ":id/dashboard_screen_bottom_navigation_item_home");
     public static By clickHistory = By.id(APP_PACKAGE + ":id/dashboard_screen_bottom_navigation_item_transactions");
     public static By homeTabTextDisplayed = AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").text(\"Home\")");
-    public static By pidMdocIsDisplayed = AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").text(\"PID (MSO Mdoc)\")");
+    public static By pidMdocIsDisplayed = AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").text(\"PID (MSO MDoc)\")");
     public static By eyeIcon = By.xpath("//android.view.View[@content-desc=\"Show\" or @content-desc=\"Hide\"]");
     public static By expiresOnLabel = AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").textStartsWith(\"Expires on:\")");
     public static By issuedOnLabel = AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").textStartsWith(\"Issued on:\")");

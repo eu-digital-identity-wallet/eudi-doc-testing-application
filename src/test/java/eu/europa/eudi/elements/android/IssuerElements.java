@@ -23,11 +23,15 @@ public class IssuerElements {
     public static By enterDocumentNumber = By.xpath("//android.view.View[@text=\"Document Number\"]/following-sibling::android.widget.EditText[1]\n");
     public static By clickIssueDate = By.xpath("//android.widget.DatePicker[@resource-id=\"field-driving_privileges[0][issue_date]\"]");
     public static By clickExpiryDate = By.xpath("//android.widget.DatePicker[@resource-id=\"field-driving_privileges[0][expiry_date]\"]");
+    public static By clickEndingDate = By.xpath("//android.widget.DatePicker[@resource-id=\"field-driving_privileges[0][expiry_date]\"]");
     public static By clickSubmit =  By.xpath("//android.widget.Button[@text=\"Submit\"]");
     public static By clickScreen = By.xpath("//android.view.View[@text=\"Expiry Date\"]");
     public static By authorize = By.xpath("//android.widget.Button[@text=\"Authorize\"]");
     public static By clickPlaceOfBirth = By.xpath("//android.widget.TextView[@text=\"Place of Birth\" or @text=\"Place Of Birth\"]");
     public static By clickCountryCode = By.xpath("//android.view.View[@text='Country Code']/../android.widget.EditText");
+    public static By clickSocialSecurityPin = By.xpath("//android.view.View[@text='Social Security Pin']/../android.widget.EditText");
+    public static By clickInstitutionId = By.xpath("//android.view.View[@text='Institution Id']/../android.widget.EditText");
+    public static By clickDocumentId = By.xpath("//android.view.View[@text='Document Id']/../android.widget.EditText");
     public static By clickCountry = By.xpath("//android.view.View[@text='Country']/../android.widget.EditText[1]");
     public static By closeKeyboardForm = By.xpath("//android.view.View[@text=\"Family Name\"]");
     public static By clickConfirm = By.xpath("//android.widget.Button[@text=\"Confirm\"]");

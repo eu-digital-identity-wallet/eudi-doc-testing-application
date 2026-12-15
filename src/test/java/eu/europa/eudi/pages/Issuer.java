@@ -751,6 +751,174 @@ public class Issuer {
         }
     }
 
+    public void chooseEndingDate() {
+
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            FormYml yml = YmlLoader.load("testdata/PID/py_issuer_form.yml", FormYml.class);
+            String birthDate = yml.fields.get("Birth Date").value;
+            driver.context("NATIVE_APP");
+
+            test.mobileWebDriverFactory().getWait()
+                    .until(ExpectedConditions.elementToBeClickable(IssuerElements.clickExpiryDate))
+                    .click();
+
+            String[] p = birthDate.split("-");
+            String year = p[0];
+            int targetMonth = Integer.parseInt(p[1]);
+            String day = String.valueOf(Integer.parseInt(p[2]));
+
+// 1. Click the month/year toggle button (UPDATED LOCATOR)
+            try {
+                driver.findElement(By.id("com.android.chrome:id/month_navigation_fragment_toggle")).click();
+            } catch (Exception e) {
+                driver.findElement(By.xpath("//*[contains(@resource-id,'month_navigation_fragment_toggle')]")).click();
+            }
+
+            selectYearScrollUp(driver, year);
+
+// 2. Next/Previous month buttons (UPDATED LOCATORS)
+            By nextBtn = By.id("com.android.chrome:id/month_navigation_next");
+            By prevBtn = By.id("com.android.chrome:id/month_navigation_previous");
+
+            int currentMonth = LocalDate.now().getMonthValue();
+            int diff = 3 - currentMonth;
+
+            WebDriverWait calendarWait = new WebDriverWait(driver, Duration.ofSeconds(5));
+            for (int i = 0; i < Math.abs(diff); i++) {
+                if (diff > 0) {
+                    driver.findElement(nextBtn).click();
+                    calendarWait.until(ExpectedConditions.elementToBeClickable(nextBtn));
+                } else {
+                    driver.findElement(prevBtn).click();
+                    calendarWait.until(ExpectedConditions.elementToBeClickable(prevBtn));
+                }
+            }
+
+// 3. Select the day (UPDATED LOCATOR: TextView instead of View)
+            driver.findElement(By.xpath("//android.widget.TextView[@text='" + day + "']")).click();
+
+// 4. Confirm selection (Optional: Click OK if needed)
+            driver.findElement(By.id("com.android.chrome:id/confirm_button")).click();
+        } else {
+            WebDriverWait wait = test.mobileWebDriverFactory().getWait();
+            wait.until(ExpectedConditions.elementToBeClickable(
+                    eu.europa.eudi.elements.ios.IssuerElements.clickExpiryDate)).click();
+            String day = "10";
+            String dayXpath = String.format("//XCUIElementTypeStaticText[@name='%s']", day);
+            wait.until(ExpectedConditions.elementToBeClickable(By.xpath(dayXpath))).click();
+
+            By showYearPicker = AppiumBy.accessibilityId("DatePicker.Show");
+            wait.until(ExpectedConditions.elementToBeClickable(showYearPicker)).click();
+
+            List<WebElement> wheels = wait.until(driver ->
+                    driver.findElements(By.className("XCUIElementTypePickerWheel"))
+            );
+
+            if (wheels.size() < 2) {
+                throw new RuntimeException("Expected at least 2 picker wheels (month & year)");
+            }
+
+            WebElement monthWheel = wheels.get(0);
+            WebElement yearWheel = wheels.get(1);
+
+            String targetYear = "2020";
+            String targetMonth = "March";
+
+
+            monthWheel.sendKeys(targetMonth);
+            yearWheel.sendKeys(targetYear);
+
+            By doneBtn = AppiumBy.accessibilityId("Done");
+            wait.until(ExpectedConditions.elementToBeClickable(doneBtn)).click();
+
+        }
+    }
+
+    public void chooseStartingDate() {
+
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            FormYml yml = YmlLoader.load("testdata/PID/py_issuer_form.yml", FormYml.class);
+            String birthDate = yml.fields.get("Birth Date").value;
+            driver.context("NATIVE_APP");
+
+            test.mobileWebDriverFactory().getWait()
+                    .until(ExpectedConditions.elementToBeClickable(IssuerElements.clickExpiryDate))
+                    .click();
+
+            String[] p = birthDate.split("-");
+            String year = p[0];
+            int targetMonth = Integer.parseInt(p[1]);
+            String day = String.valueOf(Integer.parseInt(p[2]));
+
+// 1. Click the month/year toggle button (UPDATED LOCATOR)
+            try {
+                driver.findElement(By.id("com.android.chrome:id/month_navigation_fragment_toggle")).click();
+            } catch (Exception e) {
+                driver.findElement(By.xpath("//*[contains(@resource-id,'month_navigation_fragment_toggle')]")).click();
+            }
+
+            selectYearScrollUp(driver, year);
+
+// 2. Next/Previous month buttons (UPDATED LOCATORS)
+            By nextBtn = By.id("com.android.chrome:id/month_navigation_next");
+            By prevBtn = By.id("com.android.chrome:id/month_navigation_previous");
+
+            int currentMonth = LocalDate.now().getMonthValue();
+            int diff = 3 - currentMonth;
+
+            WebDriverWait calendarWait = new WebDriverWait(driver, Duration.ofSeconds(5));
+            for (int i = 0; i < Math.abs(diff); i++) {
+                if (diff > 0) {
+                    driver.findElement(nextBtn).click();
+                    calendarWait.until(ExpectedConditions.elementToBeClickable(nextBtn));
+                } else {
+                    driver.findElement(prevBtn).click();
+                    calendarWait.until(ExpectedConditions.elementToBeClickable(prevBtn));
+                }
+            }
+
+// 3. Select the day (UPDATED LOCATOR: TextView instead of View)
+            driver.findElement(By.xpath("//android.widget.TextView[@text='" + day + "']")).click();
+
+// 4. Confirm selection (Optional: Click OK if needed)
+            driver.findElement(By.id("com.android.chrome:id/confirm_button")).click();
+        } else {
+            WebDriverWait wait = test.mobileWebDriverFactory().getWait();
+            wait.until(ExpectedConditions.elementToBeClickable(
+                    eu.europa.eudi.elements.ios.IssuerElements.clickExpiryDate)).click();
+            String day = "10";
+            String dayXpath = String.format("//XCUIElementTypeStaticText[@name='%s']", day);
+            wait.until(ExpectedConditions.elementToBeClickable(By.xpath(dayXpath))).click();
+
+            By showYearPicker = AppiumBy.accessibilityId("DatePicker.Show");
+            wait.until(ExpectedConditions.elementToBeClickable(showYearPicker)).click();
+
+            List<WebElement> wheels = wait.until(driver ->
+                    driver.findElements(By.className("XCUIElementTypePickerWheel"))
+            );
+
+            if (wheels.size() < 2) {
+                throw new RuntimeException("Expected at least 2 picker wheels (month & year)");
+            }
+
+            WebElement monthWheel = wheels.get(0);
+            WebElement yearWheel = wheels.get(1);
+
+            String targetYear = "2020";
+            String targetMonth = "March";
+
+
+            monthWheel.sendKeys(targetMonth);
+            yearWheel.sendKeys(targetYear);
+
+            By doneBtn = AppiumBy.accessibilityId("Done");
+            wait.until(ExpectedConditions.elementToBeClickable(doneBtn)).click();
+
+        }
+    }
+
     public void clickSubmit() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
@@ -1285,6 +1453,41 @@ public class Issuer {
         clickAuthorize();
     }
 
+    public void issueEHIC() throws InterruptedException {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().androidDriver.rotate(ScreenOrientation.PORTRAIT);
+        }
+        scrollUntilCountryCode();
+        enterCountryCode();
+        scrollUntilInstitutionId();
+        enterInstitutionId();
+        chooseBirthDate();
+        enterFamilyName();
+        enterGivenName();
+        scrollUntilInstitutionId();
+        enterDocumentId();
+        chooseEndingDate();
+        enterSocialSecurityPin();
+        chooseStartingDate();
+        chooseBirthDate();
+        enterFamilyName();
+        enterGivenName();
+        scrollUntilFindConfirm();
+        clickConfirm();
+        authorizeIsDisplayed();
+        if ("PID (SD-JWT)".equalsIgnoreCase(credential)) {
+            if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_issuer_authorization_sd_jwt_android.yml");
+            } else {
+                verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_issuer_authorization_sd_jwt.yml");
+            }
+        } else {
+            verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/py_issuer_authorization.yml");
+        }
+        scrollUntilAuthorize();
+        clickAuthorize();
+    }
+
     public void issuePIDFromCross(String credential) throws InterruptedException {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             test.mobileWebDriverFactory().androidDriver.rotate(ScreenOrientation.PORTRAIT);
@@ -1718,6 +1921,43 @@ public class Issuer {
         }
     }
 
+    public void scrollUntilInstitutionId() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            for (int i = 0; i < 2; i++) {
+                Dimension size = driver.manage().window().getSize();
+                int startX = size.width / 2;
+                int startY = (int) (size.height * 0.6);
+                int endY = (int) (size.height * 0.5);
+                PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+                Sequence swipe = new Sequence(finger, 1);
+
+                swipe.addAction(finger.createPointerMove(Duration.ofMillis(0), PointerInput.Origin.viewport(), startX, startY));
+                swipe.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+                swipe.addAction(new Pause(finger, Duration.ofMillis(500)));
+                swipe.addAction(finger.createPointerMove(Duration.ofMillis(250), PointerInput.Origin.viewport(), startX, endY));
+                swipe.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+                driver.perform(Collections.singletonList(swipe));
+            }
+        } else {
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            for (int i = 0; i < 1; i++) {
+                Dimension size = driver.manage().window().getSize();
+                int startX = size.width / 2;
+                int startY = (int) (size.height * 0.6);
+                int endY = (int) (size.height * 0.5);
+                PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+                Sequence swipe = new Sequence(finger, 1);
+                swipe.addAction(finger.createPointerMove(Duration.ofMillis(0), PointerInput.Origin.viewport(), startX, startY));
+                swipe.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+                swipe.addAction(new Pause(finger, Duration.ofMillis(500)));
+                swipe.addAction(finger.createPointerMove(Duration.ofMillis(250), PointerInput.Origin.viewport(), startX, endY));
+                swipe.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+                driver.perform(Collections.singletonList(swipe));
+            }
+        }
+    }
+
     public void scrollUntilCountryCodePid() {
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
             AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
@@ -1899,6 +2139,63 @@ public class Issuer {
             WebElement searchBar = driver.findElement(IssuerElements.clickCountryCode);
             searchBar.clear();
             searchBar.sendKeys(countryCode);
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
+        } else {
+            String countryCodeText = getValueFromYml("testdata/PID/py_issuer_form.yml", "Nationality.Country Code");
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickCountryCode)).click();
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            WebElement countryCode = driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.clickCountryCode);
+            countryCode.clear();
+            countryCode.sendKeys(countryCodeText);
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.closeKeyboard)).click();
+        }
+    }
+
+    public void enterSocialSecurityPin() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(IssuerElements.clickSocialSecurityPin)).click();
+            AppiumDriver driver = (AppiumDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            WebElement searchBar = driver.findElement(IssuerElements.clickSocialSecurityPin);
+            searchBar.clear();
+            searchBar.sendKeys("1234");
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
+        } else {
+            String countryCodeText = getValueFromYml("testdata/PID/py_issuer_form.yml", "Nationality.Country Code");
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickCountryCode)).click();
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            WebElement countryCode = driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.clickCountryCode);
+            countryCode.clear();
+            countryCode.sendKeys(countryCodeText);
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.closeKeyboard)).click();
+        }
+    }
+
+    public void enterInstitutionId() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(IssuerElements.clickInstitutionId)).click();
+            AppiumDriver driver = (AppiumDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            WebElement searchBar = driver.findElement(IssuerElements.clickInstitutionId);
+            searchBar.clear();
+            searchBar.sendKeys("1234");
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
+        } else {
+            String countryCodeText = getValueFromYml("testdata/PID/py_issuer_form.yml", "Nationality.Country Code");
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.clickCountryCode)).click();
+            IOSDriver driver = (IOSDriver) test.mobileWebDriverFactory().getDriverIos();
+            WebElement countryCode = driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.clickCountryCode);
+            countryCode.clear();
+            countryCode.sendKeys(countryCodeText);
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.ios.IssuerElements.closeKeyboard)).click();
+        }
+    }
+
+    public void enterDocumentId() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(IssuerElements.clickDocumentId)).click();
+            AppiumDriver driver = (AppiumDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            WebElement searchBar = driver.findElement(IssuerElements.clickDocumentId);
+            searchBar.clear();
+            searchBar.sendKeys("1234");
             ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
         } else {
             String countryCodeText = getValueFromYml("testdata/PID/py_issuer_form.yml", "Nationality.Country Code");
@@ -2772,79 +3069,160 @@ public class Issuer {
     public void scrollUntilPidIssuer() throws InterruptedException {
 
         if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
-            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+            AndroidDriver driver = (AndroidDriver)
+                    test.mobileWebDriverFactory().getDriverAndroid();
 
-            By locator = By.cssSelector("input[name='eu.europa.ec.eudi.pid_mdoc']");
+            By locator = By.cssSelector(
+                    "input[name='eu.europa.ec.eudi.pid_mdoc']"
+            );
 
             try {
-                // Wait for WEBVIEW context and switch to it
-                String webviewContext = new WebDriverWait(driver, Duration.ofSeconds(30))
-                        .until(d -> driver.getContextHandles().stream()
-                                .filter(ctx -> ctx.startsWith("WEBVIEW"))
-                                .findFirst()
-                                .orElse(null));
-
-                driver.context(webviewContext);
-
-                System.out.println("DEBUG Switched to context: " + driver.getContext());
-
-                // Wait until the web page is fully loaded
-                new WebDriverWait(driver, Duration.ofSeconds(30))
-                        .until(d -> "complete".equals(
-                                ((JavascriptExecutor) driver)
-                                        .executeScript("return document.readyState")));
-
                 WebElement element;
                 boolean isWeb = true;
 
                 try {
-                    element = findInWebViews(driver, locator, Duration.ofSeconds(60));
+                    element = new WebDriverWait(driver, Duration.ofSeconds(60))
+                            .pollingEvery(Duration.ofSeconds(1))
+                            .until(d -> {
+
+                                Set<String> contexts = driver.getContextHandles();
+
+                                System.out.println("Available contexts: " + contexts);
+
+                                // Select only Chrome context
+                                String chromeContext = contexts.stream()
+                                        .filter(ctx ->
+                                                ctx.equalsIgnoreCase("WEBVIEW_chrome") ||
+                                                        ctx.equalsIgnoreCase("CHROMIUM"))
+                                        .findFirst()
+                                        .orElse(null);
+
+                                if (chromeContext == null) {
+                                    return null;
+                                }
+
+                                try {
+                                    // Switch to Chrome only when necessary
+                                    if (!chromeContext.equals(driver.getContext())) {
+                                        driver.context(chromeContext);
+
+                                        System.out.println(
+                                                "Switched to: " + chromeContext
+                                        );
+                                    }
+
+                                    // Check all available Chrome tabs
+                                    Set<String> windows = driver.getWindowHandles();
+
+                                    System.out.println("Chrome windows: " + windows);
+
+                                    for (String window : windows) {
+
+                                        try {
+                                            driver.switchTo().window(window);
+
+                                            System.out.println(
+                                                    "Checking window: " + window
+                                            );
+
+                                            String readyState = (String)
+                                                    ((JavascriptExecutor) driver)
+                                                            .executeScript(
+                                                                    "return document.readyState"
+                                                            );
+
+                                            if (!"complete".equals(readyState)
+                                                    && !"interactive".equals(readyState)) {
+                                                continue;
+                                            }
+
+                                            List<WebElement> elements =
+                                                    driver.findElements(locator);
+
+                                            for (WebElement candidate : elements) {
+
+                                                if (candidate.isDisplayed()
+                                                        && candidate.isEnabled()) {
+
+                                                    System.out.println(
+                                                            "SUCCESS: Element found in "
+                                                                    + chromeContext
+                                                    );
+
+                                                    return candidate;
+                                                }
+                                            }
+
+                                        } catch (WebDriverException e) {
+                                            System.out.println(
+                                                    "Cannot access window: "
+                                                            + window + " - "
+                                                            + e.getClass().getSimpleName()
+                                            );
+                                        }
+                                    }
+
+                                } catch (WebDriverException e) {
+                                    System.out.println(
+                                            "Chrome not ready: "
+                                                    + e.getClass().getSimpleName()
+                                    );
+                                }
+
+                                return null;
+                            });
 
                 } catch (TimeoutException webTimeout) {
-                    System.out.println("Not found in any WEBVIEW, falling back to native locator...");
+
+                    System.out.println(
+                            "Element not found in Chrome. Trying NATIVE_APP."
+                    );
 
                     driver.context("NATIVE_APP");
 
                     element = new WebDriverWait(driver, Duration.ofSeconds(30))
-                            .until(ExpectedConditions.visibilityOfElementLocated(
-                                    IssuerElements.pidMsoMdocIssuer));
+                            .until(ExpectedConditions.elementToBeClickable(
+                                    IssuerElements.pidMsoMdocIssuer
+                            ));
 
                     isWeb = false;
                 }
 
                 if (isWeb) {
-                    // Scroll to element
+
+                    // Scroll to the web element
                     ((JavascriptExecutor) driver).executeScript(
-                            "arguments[0].scrollIntoView({block: 'center', behavior: 'auto'});",
+                            "arguments[0].scrollIntoView(" +
+                                    "{block: 'center', behavior: 'auto'});",
                             element
                     );
-
-                    // Click element
-                    new WebDriverWait(driver, Duration.ofSeconds(10))
-                            .until(ExpectedConditions.elementToBeClickable(locator))
-                            .click();
-
-                } else {
-                    element.click();
                 }
 
+                // Wait until clickable and click
+                new WebDriverWait(driver, Duration.ofSeconds(10))
+                        .until(ExpectedConditions.elementToBeClickable(element))
+                        .click();
+
+                System.out.println(
+                        "SUCCESS: PID MSO Mdoc clicked in "
+                                + driver.getContext()
+                );
+
             } catch (Exception e) {
-                System.out.println("DEBUG scrollUntilPidIssuer failed. contexts="
-                        + driver.getContextHandles() + " current=" + driver.getContext());
 
-                try {
-                    if (driver.getContext().startsWith("WEBVIEW")) {
-                        String body = (String) ((JavascriptExecutor) driver).executeScript(
-                                "return document.body ? document.body.innerHTML.substring(0, 3000) : 'no body'");
-
-                        System.out.println("DEBUG page body: " + body);
-                    }
-                } catch (Exception ignored) {}
+                System.out.println(
+                        "ERROR: scrollUntilPidIssuer failed."
+                );
 
                 throw e;
 
             } finally {
-                driver.context("NATIVE_APP");
+
+                if (!"NATIVE_APP".equals(driver.getContext())) {
+                    driver.context("NATIVE_APP");
+                }
+
+                System.out.println("Returned to NATIVE_APP");
             }
     } else {
             envDataConfig = new EnvDataConfig();

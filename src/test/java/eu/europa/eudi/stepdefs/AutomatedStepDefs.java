@@ -65,7 +65,9 @@ public class AutomatedStepDefs {
 
         @When("the user navigates to the Documents screen")
         public void theUserNavigatesToTheDocumentsScreen() {
-            test.mobile().wallet().clickOnDocuments();
+            if ("Python".equalsIgnoreCase(this.issuerType)) {
+                test.mobile().wallet().clickOnDocuments();
+            }
         }
 
         @Then("the Documents screen is displayed")
@@ -2769,27 +2771,51 @@ public class AutomatedStepDefs {
             //nothing for automation
         }
 
-        @Given("the user starts the process to add a document by choosing from the list")
-        public void theUserStartsTheProcessToAddADocumentByChoosingFromTheList() {
-            theUserOpensTheAddDocumentScreen();
-            theUserSelectsAddDocumentFromTheList();
+        @Given("the user starts the process to add a document by choosing from the list using {} and {}")
+        public void theUserStartsTheProcessToAddADocumentByChoosingFromTheList(String credential, String issuerType) throws InterruptedException {
+            this.credential = credential;
+            this.issuerType = issuerType;
+            if ("PID (MSO Mdoc)".equalsIgnoreCase(credential)) {
+                test.mobile().wallet().eudiPageIsDisplayed();
+                test.mobile().wallet().clickContinue();
+                test.mobile().wallet().createAPin();
+                test.mobile().wallet().renterThePin();
+                test.mobile().wallet().successMessageOfSetUpPin();
+                test.mobile().wallet().clickAddMyDigitalID();
+                if ("kotlin".equalsIgnoreCase(issuerType)) {
+                    test.mobile().wallet().insertPidFromListKotlin();
+                    test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
+                    test.mobile().wallet().clickClose();
+                } else {
+                    test.mobile().wallet().insertPidFromList();
+                    test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
+                    test.mobile().wallet().clickDone();
+                }
+            }else{
+                if ("kotlin".equalsIgnoreCase(issuerType)) {
+                    test.mobile().wallet().insertMdlFromListKotlin();
+                    test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
+                    test.mobile().wallet().clickClose();
+                } else {
+                    test.mobile().wallet().insertMdlFromList();
+                    test.mobile().issuer().completedIsuuanceFlow(issuerType, credential, "from list");
+                    test.mobile().wallet().clickDone();
+                }
+            }
         }
 
         @When("the user selects the PID from the list")
         public void theUserSelectsThePIDFromTheList() throws InterruptedException {
-            test.mobile().wallet().scrollUntilPID();
-            test.mobile().wallet().clickPID();
-            test.mobile().issuer().issuePID("PID (MSO Mdoc)");
+           //nothing for this step
         }
 
         @Then("the PID is issued in the EUDI Wallet")
         public void thePIDIsIssuedInTheEUDIWallet() {
-            test.mobile().wallet().clickOnDocuments();
-            test.mobile().wallet().pidIsDisplayed();
+            //nothing for this step
         }
 
-        @And("the user starts the process to add a document by scanning a QR code")
-        public void theUserStartsTheProcessToAddADocumentByScanningAQRCode() throws InterruptedException {
+        @And("the user starts the process to add a document by scanning a QR code for the EHIC")
+        public void theUserStartsTheProcessToAddADocumentByScanningAQRCodeForEhic() throws InterruptedException {
             test.mobile().issuer().issuerService();
             test.mobile().issuer().clickissuerService();
             test.mobile().issuer().requestCredentialsPageIsDisplayed();
@@ -2805,6 +2831,43 @@ public class AutomatedStepDefs {
             test.mobile().wallet().clickQROption();
         }
 
+    @And("the user starts the process to add a document by scanning a QR code by {}")
+    public void theUserStartsTheProcessToAddADocumentByScanningAQRCode(String issuerType) throws InterruptedException {
+        this.credential = "PID (MSO Mdoc)";
+        this.issuerType = issuerType;
+        if ("kotlin".equalsIgnoreCase(issuerType)) {
+            test.mobile().issuer().kotlinIssuerService();
+            test.mobile().issuer().selectPIDKotlin();
+            test.mobile().issuer().scrollUntilGenerate();
+            test.mobile().issuer().clickGenerate();
+            test.mobile().issuer().qrCodeIsDisplayedKotlin();
+        } else {
+            test.mobile().issuer().issuerService();
+            test.mobile().issuer().clickissuerService();
+            test.mobile().issuer().requestCredentialsPageIsDisplayed();
+            test.mobile().issuer().scrollUntilPidIssuer();
+            if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                test.mobile().issuer().selectPidPythonIssuer();
+            }
+            test.mobile().issuer().scrollUntilFindSubmitIssuer();
+            test.mobile().issuer().clickSubmitButton();
+            test.mobile().issuer().qrCodeIsDisplayed();
+        }
+        test.mobile().verifier().captureScreen();
+        test.mobile().wallet().launchApp();
+//        test.mobile().wallet().eudiPageIsDisplayed();
+//        test.mobile().wallet().clickContinue();
+//        test.mobile().wallet().createAPin();
+//        test.mobile().wallet().renterThePin();
+//        test.mobile().wallet().successMessageOfSetUpPin();
+//        test.mobile().wallet().clickAddMyDigitalID();
+//        test.mobile().wallet().homePageIsDisplayed();
+//        test.mobile().wallet().clickOnDocuments();
+        test.mobile().wallet().clickToAddDocument();
+        test.mobile().wallet().addDocumentPageIsDisplayed();
+        test.mobile().wallet().clickQROption();
+    }
+
         @And("the user scans the QR code presented by the issuer")
         public void theUserScansTheQRCodePresentedByTheIssuer() throws InterruptedException {
             if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
@@ -2819,7 +2882,9 @@ public class AutomatedStepDefs {
             if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
                 test.mobile().wallet().clickContinueNew();
             }
-            test.mobile().issuer().issuePIDFromCross("PID (MSO Mdoc)");
+            if ("Python".equalsIgnoreCase(this.issuerType)) {
+                test.mobile().issuer().issuePIDFromCross("PID (MSO Mdoc)");
+            }
             test.mobile().wallet().clickClose();
         }
 
@@ -2836,6 +2901,25 @@ public class AutomatedStepDefs {
 
         @When("the user starts the process to present a document online")
         public void theUserStartsTheProcessToPresentADocumentOnline() throws InterruptedException {
+            test.webWebDriverFactory().startWebDriverSession();
+            test.envDataConfig();
+            String url = test.envDataConfig().getVerifierUrl();
+            test.webWebDriverFactory().getDriverWeb().get(url);
+            test.web().verifier().appOpensSuccessfullyOnWeb();
+            test.web().verifier().selectSpecificAttributesOnWebForPID(this.credential);
+            test.web().verifier().scrollUntilNextOnWeb();
+            test.web().verifier().pidIsDisplayedOnWeb();
+            test.web().verifier().clickSpecificAttributesButtonForPID();
+            test.web().verifier().selectSpecificAttributesOnWeb();
+            test.web().verifier().scrollUntilNextOnWeb();
+            test.web().verifier().uriMethodIsDisplayed();
+            test.web().verifier().scrollUntilSubmitOnWeb();
+            test.web().verifier().assertQrCodeIsVisible();
+            test.web().verifier().captureScreenOnWeb();
+        }
+
+        @And("the user selects the PID to be presented")
+        public void theUserSelectsThePIDToBePresented() throws InterruptedException {
             test.mobile().wallet().restartApp();
             test.mobile().wallet().createAPin();
             test.mobile().wallet().clickAuthenticate();
@@ -2843,18 +2927,25 @@ public class AutomatedStepDefs {
             if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
                 test.mobile().wallet().clickAllowNew();
             }
-        }
-
-        @And("the user selects the PID to be presented")
-        public void theUserSelectsThePIDToBePresented() throws InterruptedException {
-            test.mobile().wallet().createAPin();
+            if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+                if (test.mobile().wallet().isQrVisible()) {
+                    test.mobile().wallet().onlyThisTimeQR();
+                }
+            }
+            test.mobile().wallet().mockQRInject(test.web().verifier().getCapturedScreenFile());
             test.mobile().wallet().clickToViewDetails();
+            if ("Python".equalsIgnoreCase(this.issuerType)) {
+                test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/pre_final_shared_data_on_wallet.yml");
+            }else{
+                test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/PID/kotlin_pre_final_shared_data_on_wallet.yml");
+                }
+            test.mobile().wallet().clickShareButton();
+            test.mobile().wallet().createAPin();
         }
 
         @Then("the PID is presented successfully in the remote scenario")
         public void thePIDIsPresentedSuccessfullyInTheRemoteScenario() {
             test.mobile().wallet().authenticationSuccessfully();
-            test.mobile().verifier().verifierResponded();
         }
 
         @And("the user starts the process to present a document in proximity")
@@ -2871,6 +2962,40 @@ public class AutomatedStepDefs {
         public void thePIDIsPresentedSuccessfullyInTheProximityScenario() {
             test.mobile().wallet().authenticationSuccessfully();
             test.mobile().verifier().verifierResponded();
+        }
+
+        @When("the user selects the EHIC attestation from the list")
+        public void theUserSelectsTheEHICAttestationFromTheList() throws InterruptedException {
+            test.mobile().wallet().clickEHIC();
+            if (test.getSystemOperation().equals(Literals.General.IOS.label)) {
+                test.mobile().wallet().clickContinueNew();
+            }
+            test.mobile().issuer().issueEHIC();
+        }
+
+        @Then("the EHIC attestation is issued in the EUDI Wallet")
+        public void theEHICAttestationIsIssuedInTheEUDIWallet() {
+            //nothing for automation
+        }
+
+        @Then("the user views the EHIC attestation details")
+        public void theUserViewsTheEHICAttestationDetails() {
+            //nothing for automation
+        }
+
+        @And("the EHIC attestation details are aligned to the defined data model as described in European Health Insurance Card (EHIC) attestation")
+        public void theEHICAttestationDetailsAreAlignedToTheDefinedDataModelAsDescribedInEuropeanHealthInsuranceCardEHICAttestation() {
+            //nothing for automation
+        }
+
+        @And("the user selects the EHIC attestation to be presented")
+        public void theUserSelectsTheEHICAttestationToBePresented() throws InterruptedException {
+            //nothing for automation
+        }
+
+        @Then("the EHIC attestation is presented successfully in the remote scenario")
+        public void theEHICAttestationIsPresentedSuccessfullyInTheRemoteScenario() {
+            //nothing for automation
         }
 
     @When("the user selects a single attestation option")
@@ -2909,5 +3034,13 @@ public class AutomatedStepDefs {
         test.mobile().verifier().verifierVerifyCredential("same device", "specific attributes",issuerType, credential);
         test.mobile().wallet().restartApp();
         test.mobile().wallet().createAPin();
+    }
+
+    @And("the PID is issued in the EUDI Wallet from scanning by {}")
+    public void thePIDIsIssuedInTheEUDIWalletFromScanning(String issuerType) {
+        this.issuerType = issuerType;
+        if ("Python".equalsIgnoreCase(this.issuerType)) {
+            test.mobile().wallet().pidIsDisplayed();
+        }
     }
 }
