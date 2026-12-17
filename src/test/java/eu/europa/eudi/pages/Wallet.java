@@ -2159,12 +2159,12 @@ public class Wallet {
                 test.mobile().issuer().fillLoginForm();
             }
         } else {
-            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
-            if (!driver.findElements(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isEmpty()
-                    && driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isDisplayed()) {
+//            AndroidDriver driver = (AndroidDriver) test.mobileWebDriverFactory().getDriverAndroid();
+//            if (!driver.findElements(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isEmpty()
+//                    && driver.findElement(eu.europa.eudi.elements.ios.IssuerElements.signPageIsDisplayed).isDisplayed()) {
                 test.mobile().issuer().signInUser();
                 test.mobile().issuer().fillLoginForm();
-            }
+//            }
         }
         }
 
@@ -4003,4 +4003,233 @@ public class Wallet {
                 }
             }
         }
+
+    public void clickFirstTransaction() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.clickTransaction)).click();
     }
+
+    public void deleteButtonIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.deleteButtonIsDisplayed)).isDisplayed();
+            Assert.assertTrue("Delete", label);
+        } else {
+            // iOS: the trust mark logo is rendered as part of the trust mark header (localized title)
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkTitleIsDisplayed)).isDisplayed();
+            Assert.assertTrue("EU Digital Identity Wallet Trust Mark is displayed", label);
+        }
+    }
+
+    public void clickDeleteButton() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(WalletElements.deleteButtonIsDisplayed)).click();
+    }
+
+    public void confirmationDialogIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.confirmationDialogIsDisplayed)).isDisplayed();
+            Assert.assertTrue("Delete transaction?", label);
+        } else {
+            // iOS: the trust mark logo is rendered as part of the trust mark header (localized title)
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkTitleIsDisplayed)).isDisplayed();
+            Assert.assertTrue("EU Digital Identity Wallet Trust Mark is displayed", label);
+        }
+    }
+
+    public void warningMessageIsDisplayed() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.warningMessageIsDisplayed)).isDisplayed();
+            Assert.assertTrue("This transaction record will be permanently deleted from your wallet. Losing this record may make it harder to exercise your data protection rights, including requesting data deletion or reporting misuse.", label);
+        } else {
+            // iOS: the trust mark logo is rendered as part of the trust mark header (localized title)
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkTitleIsDisplayed)).isDisplayed();
+            Assert.assertTrue("EU Digital Identity Wallet Trust Mark is displayed", label);
+        }
+    }
+
+    public void deleteButtonIsDisplayedOnConfirmation() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.deleteButtonsDisplayedOnConfirmation)).isDisplayed();
+            Assert.assertTrue("Delete", label);
+        } else {
+            // iOS: the trust mark logo is rendered as part of the trust mark header (localized title)
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkTitleIsDisplayed)).isDisplayed();
+            Assert.assertTrue("EU Digital Identity Wallet Trust Mark is displayed", label);
+        }
+    }
+
+    public void cancelButtonIsDisplayedOnConfirmation() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.cancelButtonsDisplayedOnConfirmation)).isDisplayed();
+            Assert.assertTrue("Cancel", label);
+        } else {
+            // iOS: the trust mark logo is rendered as part of the trust mark header (localized title)
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkTitleIsDisplayed)).isDisplayed();
+            Assert.assertTrue("EU Digital Identity Wallet Trust Mark is displayed", label);
+        }
+    }
+
+    public void transactionIsStillVisible() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.firstTransactionIsVisible)).isDisplayed();
+            Assert.assertTrue("Digital Credentials Issuer", label);
+        } else {
+            // iOS: the trust mark logo is rendered as part of the trust mark header (localized title)
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkTitleIsDisplayed)).isDisplayed();
+            Assert.assertTrue("EU Digital Identity Wallet Trust Mark is displayed", label);
+        }
+    }
+
+    public void clickDeleteButtonOnConfirmation() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(WalletElements.deleteButtonsDisplayedOnConfirmation)).click();
+    }
+
+    public void transactionIsNoLongerShown() {
+        By issuerElement = By.xpath(
+                "//android.widget.TextView[@text=\"Signing\"]"
+        );
+
+        WebDriverWait wait = new WebDriverWait(
+                test.mobileWebDriverFactory().getDriverAndroid(),
+                Duration.ofSeconds(30)
+        );
+
+        Assert.assertTrue(
+                "Digital Credentials Issuer is still visible",
+                wait.until(ExpectedConditions.invisibilityOfElementLocated(issuerElement))
+        );
+    }
+
+    public void transactionIsNoLongerShownForIssuance() {
+        By issuerElement = By.xpath("(//android.widget.TextView[@text=\"Digital Credentials Issuer\"])[3]");
+
+        WebDriverWait wait = new WebDriverWait(
+                test.mobileWebDriverFactory().getDriverAndroid(),
+                Duration.ofSeconds(30)
+        );
+
+        Assert.assertTrue(
+                "Digital Credentials Issuer is no visible",
+                wait.until(ExpectedConditions.invisibilityOfElementLocated(issuerElement))
+        );
+    }
+
+    public void searchForIt() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.IssuerElements.clickSearch)).click();
+
+        AppiumDriver driver = (AppiumDriver) test.mobileWebDriverFactory().getDriverAndroid();
+
+        WebElement searchBar = test.mobileWebDriverFactory().getWait().until(
+                ExpectedConditions.elementToBeClickable(AppiumBy.className("android.widget.EditText"))
+        );
+        searchBar.click();
+        searchBar.clear();
+        searchBar.sendKeys("Wallet-Centric");
+
+        try {
+            ((AndroidDriver) driver).hideKeyboard();
+        } catch (Exception e) {
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
+        }
+    }
+
+    public void searchForActive() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.elementToBeClickable(eu.europa.eudi.elements.android.IssuerElements.clickSearch)).click();
+
+        AppiumDriver driver = (AppiumDriver) test.mobileWebDriverFactory().getDriverAndroid();
+
+        WebElement searchBar = test.mobileWebDriverFactory().getWait().until(
+                ExpectedConditions.elementToBeClickable(AppiumBy.className("android.widget.EditText"))
+        );
+        searchBar.click();
+        searchBar.clear();
+        searchBar.sendKeys("Digital Credentials Issuer");
+
+        try {
+            ((AndroidDriver) driver).hideKeyboard();
+        } catch (Exception e) {
+            ((AndroidDriver) driver).pressKey(new KeyEvent(AndroidKey.BACK));
+        }
+    }
+
+    public void emptyStateMessage() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.emptyState)).isDisplayed();
+            Assert.assertTrue("No transactions found. Try changing your search query or filters.", label);
+        } else {
+            // iOS: the trust mark logo is rendered as part of the trust mark header (localized title)
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkTitleIsDisplayed)).isDisplayed();
+            Assert.assertTrue("EU Digital Identity Wallet Trust Mark is displayed", label);
+        }
+    }
+
+    public void clickThirdIssuance() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(WalletElements.clickThirdIssuance)).click();
+    }
+
+    public void transactionIsVisible() {
+        if (test.getSystemOperation().equals(Literals.General.ANDROID.label)) {
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.android.WalletElements.transactionsIsVisible)).isDisplayed();
+        } else {
+            // iOS: the trust mark logo is rendered as part of the trust mark header (localized title)
+            boolean label = test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(eu.europa.eudi.elements.ios.WalletElements.trustMarkTitleIsDisplayed)).isDisplayed();
+            Assert.assertTrue("EU Digital Identity Wallet Trust Mark is displayed", label);
+        }
+    }
+
+    public void deleteOneByOne() {
+
+        AndroidDriver driver = (AndroidDriver)
+                test.mobileWebDriverFactory().getDriverAndroid();
+
+        By arrowRight = By.xpath(
+                "(//android.view.View[@content-desc='Arrow right'])[1]"
+        );
+
+        By noTransactions = By.xpath(
+                "//android.widget.TextView[@text='No transactions found. Try changing your search query or filters.']"
+        );
+
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
+
+        int maxAttempts = 30;
+
+        for (int i = 0; i < maxAttempts; i++) {
+
+            // Wait until either a transaction or the empty state is displayed
+            wait.until(ExpectedConditions.or(
+                    ExpectedConditions.elementToBeClickable(arrowRight),
+                    ExpectedConditions.visibilityOfElementLocated(noTransactions)
+            ));
+
+            // If no transactions are displayed, exit the method
+            if (ExpectedConditions.visibilityOfElementLocated(noTransactions)
+                    .apply(driver) != null) {
+
+                System.out.println("No transactions found.");
+                return;
+            }
+
+            // Click the first available transaction
+            wait.until(
+                    ExpectedConditions.elementToBeClickable(arrowRight)
+            ).click();
+
+            // Perform deletion
+            test.mobile().wallet().clickDeleteButton();
+            test.mobile().wallet().clickDeleteButtonOnConfirmation();
+
+            System.out.println("Attempt: " + (i + 1));
+        }
+
+        // Verify empty state after maximum attempts
+        Assert.assertTrue(
+                "No transactions found message is not displayed",
+                wait.until(
+                        ExpectedConditions.visibilityOfElementLocated(noTransactions)
+                ).isDisplayed()
+        );
+    }
+
+    public void clickXOnSearch() {
+        test.mobileWebDriverFactory().getWait().until(ExpectedConditions.visibilityOfElementLocated(WalletElements.clickXOnSearch)).click();
+    }
+}

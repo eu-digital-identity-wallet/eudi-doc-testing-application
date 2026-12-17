@@ -109,6 +109,7 @@ public class WalletElements {
     public static By credentialForTests = AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").text(\"This is a credential for tests\")");
     public static By successfullySigned = AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").text(\"You have successfully signed your document.\")");
     public static By clickX = AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").text(\"Close\")");
+    public static By clickXOnSearch = By.xpath("//android.view.View[@content-desc=\"Close\"]");
     public static By clickContinue = AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").text(\"Continue\")");
     public static By clickView = AppiumBy.androidUIAutomator("new UiSelector().className(\"android.widget.TextView\").text(\"VIEW\")");
     public static By trustIconIsDisplayed = AppiumBy.accessibilityId("Verified");
@@ -195,4 +196,14 @@ public class WalletElements {
     public static By clickCancelOnWallet = By.xpath("//android.widget.TextView[@text=\"Cancel\"]");
     public static By websiteIsDisplayed = AppiumBy.androidUIAutomator("new UiSelector().text(\"Web form\")");
     public static By textAboveTheListOfPreviousAttempts = AppiumBy.androidUIAutomator("new UiSelector().text(\"Data deletion requests are completed outside the wallet; therefore their final outcome cannot be tracked.\")");;
+    public static By clickTransaction = By.xpath("(//android.view.View[@content-desc=\"Arrow right\"])[1]");
+    public static By deleteButtonIsDisplayed = AppiumBy.accessibilityId("Delete");
+    public static By confirmationDialogIsDisplayed = By.xpath("//android.widget.TextView[@text=\"Delete transaction?\"]");
+    public static By warningMessageIsDisplayed = By.xpath("//android.widget.TextView[@text=\"This transaction record will be permanently deleted from your wallet. Losing this record may make it harder to exercise your data protection rights, including requesting data deletion or reporting misuse.\"]");
+    public static By deleteButtonsDisplayedOnConfirmation = By.xpath("//android.widget.TextView[@text=\"Delete\"]");
+    public static By cancelButtonsDisplayedOnConfirmation = By.xpath("//android.widget.TextView[@text=\"Cancel\"]");
+    public static By firstTransactionIsVisible = By.xpath("(//android.widget.TextView[@text=\"Digital Credentials Issuer\"])[1]");
+    public static By emptyState = By.xpath("//android.widget.TextView[@text=\"No transactions found. Try changing your search query or filters.\"]");
+    public static By clickThirdIssuance = By.xpath("(//android.widget.TextView[@text=\"Digital Credentials Issuer\"])[3]");
+    public static By transactionsIsVisible = By.xpath("(//android.widget.TextView[@text=\"Digital Credentials Issuer\"])[2]");;
 }

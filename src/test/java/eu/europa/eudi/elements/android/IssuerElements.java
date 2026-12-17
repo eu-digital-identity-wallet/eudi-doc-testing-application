@@ -57,4 +57,5 @@ public class IssuerElements {
     public static By familyNameLoyalty = By.xpath("//android.view.View[@resource-id=\"selectCountryForm\"]/android.widget.EditText[3]");
     public static By givenNameLoyalty = By.xpath("//android.widget.EditText[@resource-id=\"field-given_name\"]");
     public static By clickSubmitButtonIssuer = By.xpath("//android.widget.Button[@resource-id=\"btncheck\"]");
+    public static By clickSearch = By.xpath("//android.widget.TextView[@text=\"Search\"]");
 }

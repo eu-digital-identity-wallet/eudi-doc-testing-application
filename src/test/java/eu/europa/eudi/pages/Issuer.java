@@ -3725,6 +3725,7 @@ public class Issuer {
                 } else if ("mDL (MSO Mdoc)".equalsIgnoreCase(credential)) {
                     test.mobile().wallet().clickExpandVerification();
                     test.mobile().wallet().verifyMandatoryInfoLabelsPresentInAuthorizePage("testdata/mDL/kotlin_data_on_wallet.yml");
+                    test.mobile().wallet().clickClose();
                 }
             } else {
                 if ("PID (MSO Mdoc)".equalsIgnoreCase(this.credential)) {
